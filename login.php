@@ -1,5 +1,5 @@
 <?php
-require_once 'dbh.php';
+require_once 'php_functions/dbh.php';
 session_start();
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
@@ -56,20 +56,6 @@ if (isset($_SESSION['username'])) {
             color: #047857;
         }
         
-        .cart-badge {
-            position: absolute;
-            top: -0.5rem;
-            right: -0.5rem;
-            background: #059669;
-            color: white;
-            font-size: 0.75rem;
-            border-radius: 50%;
-            width: 1.25rem;
-            height: 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
     </style>
 </head>
 <body>
@@ -89,33 +75,8 @@ if (isset($_SESSION['username'])) {
                 <nav class="hidden md:flex space-x-8">
                     <a href="index.php" class="nav-link">Home</a>
                     <a href="products.php" class="nav-link">Discover</a>
-                    <a href="about_us.php" class="nav-link">About us</a>
-                    <a href="contact.php" class="nav-link">My Playlist</a>
                 </nav>
 
-                <!-- Actions -->
-                <div class="flex items-center space-x-4">
-                    <button class="action-btn">
-                        <i class="fas fa-search"></i>
-                    </button>
-                    
-                    <?php if ($logged_in): ?>
-                        <a href="cart.php" class="action-btn relative">
-                            <i class="fas fa-shopping-cart"></i>
-                            <span class="cart-badge">3</span>
-                        </a>
-                        <span class="text-gray-900 font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
-                    <?php else: ?>
-                        <a href="cart.php" class="action-btn relative">
-                            <i class="fas fa-shopping-cart"></i>
-                            <span class="cart-badge">0</span>
-                        </a>
-                        <a href="login.php" class="action-btn">
-                            <i class="fas fa-user"></i>
-                        </a>
-                    <?php endif; ?>
-                </div>
-                
                 <?php if ($logged_in): ?>
                 <div class="flex items-center space-x-2">
                     <form method="POST" action="php_functions/logout.php">
@@ -140,7 +101,7 @@ if (isset($_SESSION['username'])) {
 
             <!--Customer Login Box-->
             <div class="login-box">
-                <h3>Customer Login</h3>
+                <h3>User Login</h3>
                 <form action="php_functions/user_login.php" method="POST">
                     <label>Email</label>
                     <input type="email" name="email" required>
@@ -148,7 +109,7 @@ if (isset($_SESSION['username'])) {
                     <label>Password</label>
                     <input type="password" name="password" required>
 
-                    <button type="submit" class="login-btn">Login As Customer</button>
+                    <button type="submit" class="login-btn">Login As User</button>
                 </form>
                 <!--Forgot Password-->
                 <div class="text-center"> 
