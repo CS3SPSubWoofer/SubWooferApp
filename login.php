@@ -74,7 +74,7 @@ if (isset($_SESSION['username'])) {
                 <!-- Navigation -->
                 <nav class="hidden md:flex space-x-8">
                     <a href="index.php" class="nav-link">Home</a>
-                    <a href="products.php" class="nav-link">Discover</a>
+                    <a href="products.php" class="nav-link">Playlists</a>
                 </nav>
 
                 <?php if ($logged_in): ?>

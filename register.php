@@ -108,89 +108,6 @@ if (isset($_SESSION['username'])) {
     </style>
 </head>
 <body>
-    <!-- Skip Link for Accessibility -->
-    <a href="#main-content" class="skip-link">Skip to main content</a>
-
-    <!-- Accessibility Panel -->
-    <div id="accessibilityPanel" class="accessibility-panel">
-      <div class="accessibility-header">
-        <h2 class="accessibility-title">Accessibility Settings</h2>
-        <p class="accessibility-subtitle">Customize your browsing experience</p>
-        <button id="closePanel" class="accessibility-close">
-          <i class="fas fa-times"></i>
-        </button>
-      </div>
-      <div class="accessibility-content">
-        <div class="accessibility-section">
-          <h3 class="accessibility-section-title">
-            <i class="fas fa-eye"></i>
-            Visual Preferences
-          </h3>
-          <div class="accessibility-options">
-            <div class="accessibility-option">
-              <input type="checkbox" id="darkMode">
-              <label for="darkMode">Dark Mode</label>
-            </div>
-            <div class="accessibility-option">
-              <input type="checkbox" id="highContrast">
-              <label for="highContrast">High Contrast</label>
-            </div>
-            <div class="accessibility-option">
-              <label for="fontSize">Font Size</label>
-              <input type="range" id="fontSize" min="0" max="3" value="1">
-              <div class="font-size-display" id="fontSizeDisplay">Normal</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="accessibility-section">
-          <h3 class="accessibility-section-title">
-            <i class="fas fa-text-height"></i>
-            Text & Reading
-          </h3>
-          <div class="accessibility-options">
-            <div class="accessibility-option">
-              <input type="checkbox" id="dyslexiaFont">
-              <label for="dyslexiaFont">Dyslexia-Friendly Font</label>
-            </div>
-            <div class="accessibility-option">
-              <input type="checkbox" id="lineSpacing">
-              <label for="lineSpacing">Increased Line Spacing</label>
-            </div>
-          </div>
-        </div>
-
-        <div class="accessibility-section">
-          <h3 class="accessibility-section-title">
-            <i class="fas fa-mouse-pointer"></i>
-            Navigation
-          </h3>
-          <div class="accessibility-options">
-            <div class="accessibility-option">
-              <input type="checkbox" id="focusIndicator">
-              <label for="focusIndicator">Enhanced Focus Indicators</label>
-            </div>
-            <div class="accessibility-option">
-              <input type="checkbox" id="skipLinks">
-              <label for="skipLinks">Enable Skip Links</label>
-            </div>
-          </div>
-        </div>
-
-        <button id="resetSettings" class="accessibility-reset">
-          <i class="fas fa-undo"></i> Reset All Settings
-        </button>
-      </div>
-    </div>
-
-    <!-- Accessibility Panel Overlay -->
-    <div id="panelOverlay" class="panel-overlay"></div>
-
-    <!-- Accessibility Toggle Button -->
-    <button id="togglePanel" class="accessibility-toggle">
-      <i class="fas fa-universal-access"></i>
-    </button>
-
     <!-- Header -->
     <header class="bg-white shadow-sm sticky top-0 z-50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -206,9 +123,7 @@ if (isset($_SESSION['username'])) {
                 <!-- Navigation -->
                 <nav class="hidden md:flex space-x-8">
                     <a href="index.php" class="nav-link">Home</a>
-                    <a href="products.php" class="nav-link">Shop</a>
-                    <a href="about_us.php" class="nav-link">About us</a>
-                    <a href="contact.php" class="nav-link">Contact</a>
+                    <a href="products.php" class="nav-link">Playlists</a>
                 </nav>
 
                 <!-- Actions -->
