@@ -19,9 +19,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $user = mysqli_fetch_assoc($result);
 
         // 4. Verify password
-        if (password_verify($password, $user['password_hash'])) {
+        if (password_verify($password, $user['password'])) {
             // Password correct, set session variables
-            $_SESSION['user_id'] = $user['user_id'];
+            $_SESSION['uid'] = $user['uid'];
             $_SESSION['username'] = $user['username'];
             $_SESSION['is_admin'] = $user['is_admin'];
             

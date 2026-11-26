@@ -20,7 +20,7 @@ $sql = "SELECT * FROM playlist";
 // If user typed something in the search bar
 if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     $search = mysqli_real_escape_string($conn, trim($_GET['search']));
-    $sql .= " WHERE name LIKE '%$search%' OR description LIKE '%$search%'";
+    $sql .= " WHERE listname LIKE '%$search%' OR description LIKE '%$search%'";
 }
 
 $result = mysqli_query($conn, $sql);
@@ -90,88 +90,6 @@ $result = mysqli_query($conn, $sql);
   </style>
 </head>
 <body class="bg-gray-50">
-  <!-- Skip Link for Accessibility -->
-  <a href="#main-content" class="skip-link">Skip to main content</a>
-
-  <!-- Accessibility Panel -->
-  <div id="accessibilityPanel" class="accessibility-panel">
-    <div class="accessibility-header">
-      <h2 class="accessibility-title">Accessibility Settings</h2>
-      <p class="accessibility-subtitle">Customize your browsing experience</p>
-      <button id="closePanel" class="accessibility-close">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
-    <div class="accessibility-content">
-      <div class="accessibility-section">
-        <h3 class="accessibility-section-title">
-          <i class="fas fa-eye"></i>
-          Visual Preferences
-        </h3>
-        <div class="accessibility-options">
-          <div class="accessibility-option">
-            <input type="checkbox" id="darkMode">
-            <label for="darkMode">Dark Mode</label>
-          </div>
-          <div class="accessibility-option">
-            <input type="checkbox" id="highContrast">
-            <label for="highContrast">High Contrast</label>
-          </div>
-          <div class="accessibility-option">
-            <label for="fontSize">Font Size</label>
-            <input type="range" id="fontSize" min="0" max="3" value="1">
-            <div class="font-size-display" id="fontSizeDisplay">Normal</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="accessibility-section">
-        <h3 class="accessibility-section-title">
-          <i class="fas fa-text-height"></i>
-          Text & Reading
-        </h3>
-        <div class="accessibility-options">
-          <div class="accessibility-option">
-            <input type="checkbox" id="dyslexiaFont">
-            <label for="dyslexiaFont">Dyslexia-Friendly Font</label>
-          </div>
-          <div class="accessibility-option">
-            <input type="checkbox" id="lineSpacing">
-            <label for="lineSpacing">Increased Line Spacing</label>
-          </div>
-        </div>
-      </div>
-
-      <div class="accessibility-section">
-        <h3 class="accessibility-section-title">
-          <i class="fas fa-mouse-pointer"></i>
-          Navigation
-        </h3>
-        <div class="accessibility-options">
-          <div class="accessibility-option">
-            <input type="checkbox" id="focusIndicator">
-            <label for="focusIndicator">Enhanced Focus Indicators</label>
-          </div>
-          <div class="accessibility-option">
-            <input type="checkbox" id="skipLinks">
-            <label for="skipLinks">Enable Skip Links</label>
-          </div>
-        </div>
-      </div>
-
-      <button id="resetSettings" class="accessibility-reset">
-        <i class="fas fa-undo"></i> Reset All Settings
-      </button>
-    </div>
-  </div>
-
-  <!-- Accessibility Panel Overlay -->
-  <div id="panelOverlay" class="panel-overlay"></div>
-
-  <!-- Accessibility Toggle Button -->
-  <button id="togglePanel" class="accessibility-toggle">
-    <i class="fas fa-universal-access"></i>
-  </button>
 
   <!-- Header -->
   <header class="bg-white shadow-sm sticky top-0 z-50">
@@ -281,20 +199,18 @@ $result = mysqli_query($conn, $sql);
 
         <?php while($row = mysqli_fetch_assoc($result)) { ?>
         <article class="bg-white rounded-xl shadow p-4 hover:shadow-md transition">
-            <a href="productDetails.php?id=<?php echo $row['product_id']; ?>" class="block">
+            <a href="productDetails.php?id=<?php echo $row['listid']; ?>" class="block">
                 <img src="product_image/<?php echo $row['img']; ?>" 
-                     alt="<?php echo htmlspecialchars($row['name']); ?>" 
+                     alt="<?php echo htmlspecialchars($row['listname']); ?>" 
                      class="w-full h-48 object-cover rounded-md mb-3">
 
-                <h3 class="font-semibold text-lg"><?php echo htmlspecialchars($row['name']); ?></h3>
+                <h3 class="font-semibold text-lg"><?php echo htmlspecialchars($row['listname']); ?></h3>
 
                 <p class="text-sm text-gray-500 mb-2">
                     <?php echo substr($row['description'], 0, 60) . "..."; ?>
                 </p>
 
-                <div class="flex items-center justify-between">
-                    <span class="text-emerald-600 font-semibold">&pound;<?php echo number_format($row['price'], 2); ?></span>
-                </div>
+                
             </a>
         </article>
         <?php } ?>

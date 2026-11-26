@@ -6,37 +6,29 @@ session_start();
 require_once 'dbh.php';
 
 if(isset($_POST["add_product"])) {
-    $product_name = $_POST['name'];
-    $product_description = $_POST['description'];
-    $product_price = $_POST['price'];
-    $product_quantity = $_POST['quantity'];
-    $product_install = $_POST['installation_available'];
-    $product_img = $_FILES['img']['name'];
-	$product_category = $_POST['product_category'];
+    $playlist_name = $_POST['listname'];
+    $playlist_description = $_POST['description'];
+    $playlist_img = $_FILES['img']['name'];
 
     $tmp = explode(".",$product_img);
 
     $newfilename = round(microtime(true)). '.' .end($tmp);
 
-    $uploadpath = "../product_image/". $newfilename;
+    $uploadpath = "../playlist_image/". $newfilename;
 
     move_uploaded_file($_FILES['img']['tmp_name'], $uploadpath);
 
-    $product_name = mysqli_real_escape_string($conn, $product_name);
-    $product_description = mysqli_real_escape_string($conn, $product_description);
-    $product_price = mysqli_real_escape_string($conn, $product_price);
-    $product_quantity = mysqli_real_escape_string($conn, $product_quantity);
-    $product_install = mysqli_real_escape_string($conn, $product_install);
+    $playlist_name = mysqli_real_escape_string($conn, $playlist_name);
+    $playlist_description = mysqli_real_escape_string($conn, $playlist_description);
     $newfilename = mysqli_real_escape_string($conn, $newfilename);
-	$product_category = mysqli_real_escape_string($conn, $product_category);
 
-    $sql = "INSERT into products(name,description,price,quantity,installation_available,img, category) 
-    Values('$product_name','$product_description','$product_price','$product_quantity','$product_install','$newfilename', '$product_category')";
+    $sql = "INSERT into playlist(listname, description, img) 
+    Values('$playlist_name','$playlist_description','$newfilename')";
 
     $data = mysqli_query($conn,$sql);
 
     if($data) {
-        header('location: https://cs2team29.cs2410-web01pvm.aston.ac.uk/php_functions/add_product.php');
+        header('location: php_functions/add_product.php');
     }
 }
 ?>
