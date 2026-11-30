@@ -50,7 +50,7 @@ if (isset($_SESSION['username'])) {
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Register | LuxeHome</title>
+    <title>Register | SubWoofer</title>
     <link rel="icon" href="images/image.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="login.css">
@@ -101,15 +101,15 @@ if (isset($_SESSION['username'])) {
                 <a href="index.php" class="flex items-center space-x-3">
                     <img src="images/image.png" alt="LuxeHome logo" class="logo-img">
                     <div>
-                        <h1 class="text-xl font-bold text-gray-900">LuxeHome</h1>
-                        <p class="text-xs text-gray-500">Smart Living Elevated</p>
+                        <h1 class="text-xl font-bold text-gray-900">SubWoofer</h1>
+                        <p class="text-xs text-gray-500">Your Favourite Playlist Hub</p>
                     </div>
                 </a>
 
                 <!-- Navigation -->
                 <nav class="hidden md:flex space-x-8">
                     <a href="index.php" class="nav-link">Home</a>
-                    <a href="products.php" class="nav-link">Playlists</a>
+                    <a href="playlists.php" class="nav-link">Discover</a>
                 </nav>
 
                 <!-- Actions -->
@@ -143,8 +143,8 @@ if (isset($_SESSION['username'])) {
 
     <!-- Main Content -->
     <section id="main-content" class="login-section">
-        <h2 class="title">Create A LuxeHome Account</h2>
-        <p class="subtitle">Become a part of the LuxeHome community</p>
+        <h2 class="title">Create A SubWoofer Account</h2>
+        <p class="subtitle">Become a part of the SubWoofer community</p>
         <div class="login-container">
             <!--Registration Box-->
             <div class="login-box">
@@ -156,7 +156,7 @@ if (isset($_SESSION['username'])) {
 
                 <h3>Register</h3>
                 <form action="" method="POST">
-                    <label>Full Name</label>
+                    <label>Username</label>
                     <input type="text" name="username" required>
 
                     <label>Email</label>
@@ -168,7 +168,7 @@ if (isset($_SESSION['username'])) {
                     <label>Confirm Password</label>
                     <input type="password" name="confirm_password" required>
 
-                    <button type="submit" class="login-btn">Create LuxeHome Account</button>
+                    <button type="submit" class="login-btn">Create SubWoofer Account</button>
                 </form>
 
                 <p class="alternative-option">
@@ -187,12 +187,13 @@ if (isset($_SESSION['username'])) {
                     <div class="brand-logo">
                         <img src="images/image.png" alt="LuxeHome Logo" class="logo-img">
                         <div>
-                            <h3 class="brand-name">LuxeHome</h3>
-                            <p class="brand-tagline">Smart Living Elevated</p>
+                            <h3 class="brand-name">SubWoofer</h3>
+                            <p class="brand-tagline">Your Favourite Playlist Hub</p>
                         </div>
                     </div>
                     <p class="brand-description">
-                        Experience the pinnacle of intelligent living with our curated collection of premium smart home technology designed for modern lifestyles.
+                        Build your own playlists and share them with your friends. You can like, comment and collaborate on each others playlists, 
+                    Have fun PlayListing!
                     </p>
                     <div class="social-links">
                         <a href="#" class="social-link">
@@ -214,25 +215,18 @@ if (isset($_SESSION['username'])) {
                     <h4 class="footer-heading">Quick Links</h4>
                     <ul class="footer-list">
                         <li><a href="index.php" class="footer-link">Home</a></li>
-                        <li><a href="products.php" class="footer-link">Shop</a></li>
-                        <li><a href="about_us.php" class="footer-link">About us</a></li>
-                        <li><a href="contact.php" class="footer-link">Contact</a></li>
+                        <li><a href="playlists.php" class="footer-link">Discover</a></li>
+                        <li><a href="login.php" class="footer-link">Account</a></li>
+                        <li><a href="login.php" class="footer-link">My Playlists</a></li>
                     </ul>
                 </div>
                 
-                <div class="footer-contact">
-                    <h4 class="footer-heading">Contact</h4>
-                    <ul class="footer-list">
-                        <li>hello@luxehome.com</li>
-                        <li>1-800-LUXE-HOME</li>
-                        <li>Mon-Fri: 9am-6pm EST</li>
-                    </ul>
-                </div>
+
             </div>
             
             <div class="footer-bottom">
                 <p class="footer-copyright">
-                    � 2023 LuxeHome. All rights reserved. | 
+                    � 2026 SubWoofer. All rights reserved. | 
                     <a href="#" class="footer-legal-link">Privacy Policy</a> | 
                     <a href="#" class="footer-legal-link">Terms of Service</a>
                 </p>
