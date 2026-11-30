@@ -32,7 +32,7 @@ $result = mysqli_query($conn, $sql);
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Library | SubWoofer</title>
+  <title>Playlists | SubWoofer</title>
   <meta name="description" content="Your new favourite playlist hub where you can create playlists with songs you love, share it with the public, and discover everyone else's playlists!" />
   <link rel="icon" href="images/image.png">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -105,15 +105,15 @@ $result = mysqli_query($conn, $sql);
 
         <!-- Navigation -->
         <nav class="hidden md:flex space-x-8">
-          <a href="index.php" class="nav-link">Home</a>
-          <a href="products.php" class="nav-link active">Playlists</a>
+          <a href="products.php" class="nav-link active">Discover</a>
+          <a href="login.php" class="nav-link">Library</a>
         </nav>
 
         <!-- Actions -->
         <div class="flex items-center space-x-4">
-          <button class="action-btn">
+          <!-- <button class="action-btn">
             <i class="fas fa-search"></i>
-          </button>
+          </button> -->
           
           <?php if ($logged_in): ?>
             <span class="text-gray-900 font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
@@ -200,55 +200,30 @@ $result = mysqli_query($conn, $sql);
     <div class="footer-container">
       <div class="footer-grid">
         <div class="footer-brand">
-          <div class="brand-logo">
-            <img src="images/image.png" alt="LuxeHome Logo" class="logo-img">
-            <div>
-              <h3 class="brand-name">LuxeHome</h3>
-              <p class="brand-tagline">Smart Living Elevated</p>
+              <h3 class="brand-name">SubWoofer</h3>
+              <p class="brand-tagline">Playlist Hub</p>
             </div>
           </div>
           <p class="brand-description">
-            Experience the pinnacle of intelligent living with our curated collection of premium smart home technology designed for modern lifestyles.
+            Build your own playlists and share them with your friends. You can like, comment and collaborate on each others playlists, 
+                    Have fun PlayListing!
           </p>
-          <div class="social-links">
-            <a href="#" class="social-link">
-              <i class="fab fa-facebook-f"></i>
-            </a>
-            <a href="#" class="social-link">
-              <i class="fab fa-twitter"></i>
-            </a>
-            <a href="#" class="social-link">
-              <i class="fab fa-instagram"></i>
-            </a>
-            <a href="#" class="social-link">
-              <i class="fab fa-pinterest"></i>
-            </a>
-          </div>
         </div>
         
         <div class="footer-links">
           <h4 class="footer-heading">Quick Links</h4>
           <ul class="footer-list">
-            <li><a href="index.php" class="footer-link">Home</a></li>
-            <li><a href="products.php" class="footer-link">Shop</a></li>
-            <li><a href="about_us.php" class="footer-link">About us</a></li>
-            <li><a href="contact.php" class="footer-link">Contact</a></li>
+            <li><a href="products.php" class="footer-link">Discover</a></li>
+            <li><a href="login.php" class="footer-link">Account</a></li>
+            <li><a href="login.php" class="footer-link">My Playlists</a></li>
           </ul>
         </div>
         
-        <div class="footer-contact">
-          <h4 class="footer-heading">Contact</h4>
-          <ul class="footer-list">
-            <li>hello@luxehome.com</li>
-            <li>1-800-LUXE-HOME</li>
-            <li>Mon-Fri: 9am-6pm EST</li>
-          </ul>
-        </div>
       </div>
       
       <div class="footer-bottom">
         <p class="footer-copyright">
-          � 2023 LuxeHome. All rights reserved. | 
+          � 2026 SubWoofer. All rights reserved. | 
           <a href="#" class="footer-legal-link">Privacy Policy</a> | 
           <a href="#" class="footer-legal-link">Terms of Service</a>
         </p>
