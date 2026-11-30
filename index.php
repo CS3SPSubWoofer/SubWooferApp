@@ -137,8 +137,6 @@ if (isset($_SESSION['username'])) {
             <li><a href="login.php" class="footer-link">My Playlists</a></li>
           </ul>
         </div>
-        <div class="footer-contact">
-          <h4 class="footer-heading">Contact</h4>
           <!-- <ul class="footer-list">
             <li>hello@luxehome.com</li>
             <li>1-800-LUXE-HOME</li>
