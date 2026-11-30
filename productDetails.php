@@ -42,7 +42,7 @@ if (isset($_GET['id'])) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Product Details | LuxeHome</title>
+  <title>PlayList View</title>
   <meta name="description" content="Product details and images for LuxeHome smart home products." />
   
   <!-- Favicon -->
@@ -110,9 +110,7 @@ if (isset($_GET['id'])) {
   	    <!-- Navigation -->
         <nav class="hidden md:flex space-x-8">
           <a href="index.php" class="nav-link">Home</a>
-          <a href="products.php" class="nav-link active">Shop</a>
-          <a href="about_us.php" class="nav-link">About us</a>
-          <a href="contact.php" class="nav-link">Contact</a>
+          <a href="products.php" class="nav-link active">Playlists</a>
         </nav>
 
         <div class="flex items-center space-x-4">
@@ -133,7 +131,7 @@ if (isset($_GET['id'])) {
               <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm">Log out</button>
             </form>
             <form method="POST" action="admin_dash.php">
-              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Admin Dash</button>
+              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">User Profile</button>
             </form>
           </div>
         <?php endif; ?>
@@ -148,9 +146,9 @@ if (isset($_GET['id'])) {
                     <div style="display: flex; gap: 1rem;">
                         <a href="/admin_dash.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
                             <i class="fas fa-tachometer-alt"></i>
-                            Dashboard
+                            User Profile
                         </a>
-                        <a href="add_song.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
+                        <a href="php_functions/add_song.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
                             <i class="fas fa-plus"></i>
                             Add New Songs
                         </a>
