@@ -45,9 +45,20 @@ if (!$playlistStmt) {
     die('Unable to load your playlists.');
 }
 
+mysqli_stmt_bind_param($playlistStmt, "i", $userUid);
+
+// Execute query
+mysqli_stmt_execute($playlistStmt);
+
+$playlistResult = mysqli_stmt_get_result($playlistStmt);
+
+if (!$playlistResult) {
+    die('Unable to retrieve playlists: ' . mysqli_stmt_error($playlistStmt));
+}
+
 $playlists = [];
 $songCount = 0;
-while ($playlist = mysqli_fetch_assoc($playlistStmt)) {
+while ($playlist = mysqli_fetch_assoc($playlistResult)) {
     $playlist['songamount'] = (int)$playlist['songamount'];
     $songCount += $playlist['songamount'];
     $playlists[] = $playlist;
