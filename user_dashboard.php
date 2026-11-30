@@ -31,15 +31,15 @@ if (!$user) {
     die('User account not found.');
 }
 
-$playlistResult = mysqli_query(
-    $conn,
-    "SELECT p.listid, p.listname, p.description, p.img, COUNT(s.listid) AS song_count
-     FROM playlist p
-     LEFT JOIN songs s ON s.listid = p.listid
-     WHERE p.uid = $userUid
-     GROUP BY p.listid, p.listname, p.description, p.img
-     ORDER BY p.listid DESC"
-);
+// $playlistResult = mysqli_query(
+//     $conn,
+//     "SELECT p.listid, p.listname, p.description, p.img, COUNT(s.listid) AS songamount
+//      FROM playlist p
+//      LEFT JOIN songs s ON s.listid = p.listid
+//      WHERE p.uid = $userUid
+//      GROUP BY p.listid, p.listname, p.description, p.img
+//      ORDER BY p.listid DESC"
+// );
 if (!$playlistResult) {
     error_log('Unable to load user playlists: ' . mysqli_error($conn));
     die('Unable to load your playlists.');
