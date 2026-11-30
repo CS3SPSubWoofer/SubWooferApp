@@ -5,6 +5,8 @@ error_reporting(E_ALL);
 session_start();
 require_once 'dbh.php';
 
+$user_id = $_SESSION['uid'];
+
 if(isset($_POST["add_product"])) {
     $playlist_name = $_POST['listname'];
     $playlist_description = $_POST['description'];
@@ -14,7 +16,7 @@ if(isset($_POST["add_product"])) {
 
     $newfilename = round(microtime(true)). '.' .end($tmp);
 
-    $uploadpath = "../playlist_image/". $newfilename;
+    $uploadpath = "../playlist_img/". $newfilename;
 
     move_uploaded_file($_FILES['img']['tmp_name'], $uploadpath);
 
@@ -22,13 +24,13 @@ if(isset($_POST["add_product"])) {
     $playlist_description = mysqli_real_escape_string($conn, $playlist_description);
     $newfilename = mysqli_real_escape_string($conn, $newfilename);
 
-    $sql = "INSERT into playlist(listname, description, img) 
-    Values('$playlist_name','$playlist_description','$newfilename')";
+    $sql = "INSERT into playlist(uid,listname, description, img) 
+    Values('$user_id','$playlist_name','$playlist_description','$newfilename')";
 
     $data = mysqli_query($conn,$sql);
 
     if($data) {
-        header('location: php_functions/add_product.php');
+        header('location: add_product.php');
     }
 }
 ?>
@@ -37,11 +39,11 @@ if(isset($_POST["add_product"])) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Add Product - Admin Dashboard</title>
+    <title>Add Playlist - Admin Dashboard</title>
     <link rel="icon" href="/images/image.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/adminstyle.css"> 
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/adminstyle.css"> 
 </head>
 
 <body>
@@ -60,6 +62,12 @@ if(isset($_POST["add_product"])) {
                     <a href="add_product.php" class="active">
                         <i class="fas fa-plus-circle"></i>
                         <span>Add Products</span>
+                    </a>
+                </li>
+                <li> 
+                    <a href="add_song.php" class="active">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add Songs</span>
                     </a>
                 </li>
                 <li> 
@@ -145,8 +153,8 @@ if(isset($_POST["add_product"])) {
                 
                 <form action="" method="POST" enctype="multipart/form-data" class="admin-form">
                     <div class="form-group">
-                        <label for="name">Product Name *</label>
-                        <input type="text" id="name" name="name" class="form-control" required>
+                        <label for="name">PlayList Name *</label>
+                        <input type="text" id="listname" name="listname" class="form-control" required>
                     </div>
                     
                     <div class="form-group">
@@ -154,47 +162,19 @@ if(isset($_POST["add_product"])) {
                         <textarea id="description" name="description" class="form-control" rows="4" required></textarea>
                     </div>
                     
-                    <div class="form-group">
-                        <label for="price">Price (£) *</label>
-                        <input type="number" id="price" name="price" class="form-control" step="0.01" required>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label for="quantity">Quantity *</label>
-                        <input type="number" id="quantity" name="quantity" class="form-control" required>
-                    </div>
-                    
-                     <div class="form-group">
-                        <label for="installation_available">Category *</label>
-                        <select id="product_category" name="product_category" class="form-control" required>
-                            <option value="Bedroom">Bedroom</option>
-                            <option value="Bathroom">Bathroom</option>
-                        	<option value="Kitchen">Kitchen</option>
-                        	<option value="Living Room">Living Room</option>
-                        	<option value="Outdoor">Outdoor</option>
-                        </select>
-                    </div>    
-                    
-                    <div class="form-group">
-                        <label for="installation_available">Installation Available *</label>
-                        <select id="installation_available" name="installation_available" class="form-control" required>
-                            <option value="1">Yes</option>
-                            <option value="0">No</option>
-                        </select>
-                    </div>
                     
                     <div class="form-group">
                         <label for="img">Product Image *</label>
                         <input type="file" id="img" name="img" class="form-control" accept="image/*" required>
                         <small style="color: #6b7280; font-size: 0.875rem; display: block; margin-top: 0.25rem;">
-                            Upload a product image (JPG, PNG, etc.)
+                            Upload a playlist image (JPG, PNG, etc.)
                         </small>
                     </div>
                     
                     <div class="form-group" style="margin-top: 2rem; display: flex; gap: 1rem;">
                         <button type="submit" name="add_product" class="btn-submit">
                             <i class="fas fa-save"></i>
-                            Add Product
+                            Add Playlist
                         </button>
                         <a href="/admin_dash.php" class="btn-edit" style="padding: 1rem 2rem; text-decoration: none;">
                             <i class="fas fa-times"></i>

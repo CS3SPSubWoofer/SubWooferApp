@@ -37,7 +37,7 @@ $result = mysqli_query($conn, $sql);
   <link rel="icon" href="images/image.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="style.css">
   <link rel="stylesheet" href="css/accessibility.css">
   <style>
     .logo-img{ 

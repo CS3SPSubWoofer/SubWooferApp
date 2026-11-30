@@ -57,10 +57,6 @@ if (isset($_SESSION['username'])) {
           <?php if ($logged_in): ?>
             <span class="text-gray-900 font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
           <?php else: ?>
-            <a href="cart.php" class="action-btn relative">
-              <i class="fas fa-shopping-cart"></i>
-              <span class="cart-badge">0</span>
-            </a>
             <a href="login.php" class="action-btn">
               <i class="fas fa-user"></i>
             </a>
