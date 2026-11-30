@@ -132,7 +132,7 @@ if (isset($_SESSION['username'])) {
           <ul class="footer-list">
             <li><a href="index.php" class="footer-link">Home</a></li>
             <li><a href="playlists.php" class="footer-link">Discover</a></li>
-            <li><a href="login.php" class="footer-link">Account</a></li>
+            <li><a href="user_dashboard.php" class="footer-link">Account</a></li>
             <li><a href="login.php" class="footer-link">My Playlists</a></li>
           </ul>
         </div>
