@@ -74,7 +74,7 @@ if (isset($_SESSION['username'])) {
                 <!-- Navigation -->
                 <nav class="hidden md:flex space-x-8">
                     <a href="index.php" class="nav-link">Home</a>
-                    <a href="products.php" class="nav-link">Playlists</a>
+                    <a href="playlists.php" class="nav-link">Playlists</a>
                 </nav>
 
                 <?php if ($logged_in): ?>
@@ -145,10 +145,10 @@ if (isset($_SESSION['username'])) {
                 <div>
                 <h4 class="text-white font-semibold mb-3">Quick Links</h4>
                 <ul class="space-y-2 text-sm">
-                    <li><a href="index.php" class="hover:text-white">Home</a></li>
-                    <li><a href="products.php" class="hover:text-white">Discover</a></li>
-                    <li><a href="about_us.php" class="hover:text-white">About us</a></li>
-                    <li><a href="contact.php" class="hover:text-white">My Playlist</a></li>
+                    <li><a href="index.php" class="footer-link">Home</a></li>
+            <li><a href="playlists.php" class="footer-link">Discover</a></li>
+            <li><a href="login.php" class="footer-link">Account</a></li>
+            <li><a href="login.php" class="footer-link">My Playlists</a></li>
                 </ul>
                 </div>
             </div>

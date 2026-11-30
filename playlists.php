@@ -99,14 +99,14 @@ $result = mysqli_query($conn, $sql);
           <!-- <img src="images/image.png" alt="LuxeHome logo" class="logo-img"> -->
           <div>
             <h1 class="text-xl font-bold text-gray-900">SubWoofer</h1>
-            <p class="text-xs text-gray-500">PlayList Hub</p>
+            <p class="text-xs text-gray-500">Your Favourite PlayList Hub</p>
           </div>
         </a>
 
         <!-- Navigation -->
         <nav class="hidden md:flex space-x-8">
           <a href="index.php" class="nav-link">Home</a>
-          <a href="products.php" class="nav-link active">Discover</a>
+          <a href="playlistsphp" class="nav-link active">Discover</a>
           <a href="login.php" class="nav-link">Library</a>
         </nav>
 
@@ -214,7 +214,7 @@ $result = mysqli_query($conn, $sql);
           <h4 class="footer-heading">Quick Links</h4>
           <ul class="footer-list">
             <li><a href="index.php" class="footer-link">Home</a></li>
-            <li><a href="products.php" class="footer-link">Discover</a></li>
+            <li><a href="playlists.php" class="footer-link">Discover</a></li>
             <li><a href="login.php" class="footer-link">Account</a></li>
             <li><a href="login.php" class="footer-link">My Playlists</a></li>
           </ul>
