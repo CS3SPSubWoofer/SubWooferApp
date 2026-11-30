@@ -103,6 +103,9 @@ if (isset($_SESSION['username'])) {
             <div class="login-box">
                 <h3>User Login</h3>
                 <form action="php_functions/user_login.php" method="POST">
+                    <label>Username</label>
+                    <input type="username" name="username" required>
+
                     <label>Email</label>
                     <input type="email" name="email" required>
 
