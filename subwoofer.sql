@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Nov 17, 2026 at 06:52 PM
+-- Generation Time: Nov 30, 2026 at 05:00 PM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -31,8 +31,17 @@ CREATE TABLE `playlist` (
   `listid` int(11) NOT NULL,
   `uid` int(11) NOT NULL,
   `listname` varchar(256) NOT NULL,
-  `songamount` int(11) NOT NULL
+  `description` longtext NOT NULL,
+  `img` varchar(255) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `playlist`
+--
+
+INSERT INTO `playlist` (`listid`, `uid`, `listname`, `description`, `img`) VALUES
+(1, 1, 'six seven', 'adwadwadwadada', '1796054306.'),
+(2, 1, 'gvygyvy', 'gvygvygv', '1796054372.');
 
 -- --------------------------------------------------------
 
@@ -46,6 +55,14 @@ CREATE TABLE `songs` (
   `listid` int(11) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
+--
+-- Dumping data for table `songs`
+--
+
+INSERT INTO `songs` (`songname`, `songlink`, `listid`) VALUES
+('meow', 'adadwadadda', 1),
+('ygv yyv', 'h yvygv', 2);
+
 -- --------------------------------------------------------
 
 --
@@ -57,8 +74,15 @@ CREATE TABLE `users` (
   `username` varchar(255) NOT NULL,
   `email` varchar(255) NOT NULL,
   `password` text NOT NULL,
-  `admin` tinyint(1) NOT NULL
+  `is_admin` tinyint(1) NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Dumping data for table `users`
+--
+
+INSERT INTO `users` (`uid`, `username`, `email`, `password`, `is_admin`) VALUES
+(1, 'Lucky', 'lucky@gmail.com', '$2y$10$hdlTUb1QhFBLPlFdwmXp5OwFHFjXR3inn1D1NeugrIR9DHX0jPNYq', 1);
 
 --
 -- Indexes for dumped tables
@@ -91,13 +115,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT for table `playlist`
 --
 ALTER TABLE `playlist`
-  MODIFY `listid` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `listid` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
 
 --
 -- AUTO_INCREMENT for table `users`
 --
 ALTER TABLE `users`
-  MODIFY `uid` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `uid` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=2;
 
 --
 -- Constraints for dumped tables
