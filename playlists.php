@@ -23,7 +23,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     $sql .= " WHERE listname LIKE '%$search%' OR description LIKE '%$search%'";
 }
 
-$playlistresult = mysqli_query($conn, $sql);
+$playlistResult = mysqli_query($conn, $sql);
 
 ?>
 
@@ -174,7 +174,7 @@ $playlistresult = mysqli_query($conn, $sql);
       <h2 class="text-2xl font-semibold mb-6">Playlists</h2>
       <div id="productsGrid" class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
 
-        <?php while($row = mysqli_fetch_assoc($playlistresult)) { ?>
+        <?php while($row = mysqli_fetch_assoc($playlistResult)) { ?>
         <article class="bg-white rounded-xl shadow p-4 hover:shadow-md transition">
             <a href="productDetails.php?id=<?php echo $row['listid']; ?>" class="block">
                 <img src="product_image/<?php echo $row['img']; ?>" 
