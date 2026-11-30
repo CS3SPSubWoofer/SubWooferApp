@@ -131,7 +131,7 @@ $result = mysqli_query($conn, $sql);
             <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm">Log out</button>
           </form>
           
-          <form method="POST" action="admin_dash.php">
+          <form method="POST" action="user_dashboard.php">
             <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Profile</button>
           </form>
         </div>
