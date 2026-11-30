@@ -44,15 +44,13 @@ if (isset($_SESSION['username'])) {
 
         <!-- Navigation -->
         <nav class="hidden md:flex space-x-8">
-          <a href="index.php" class="nav-link active">Discover</a>
-          <a href="products.php" class="nav-link">Library</a>
+          <a href="index.php" class="nav-link active">Home</a>
+          <a href="products.php" class="nav-link active">Discover</a>
+          <a href="login.php" class="nav-link">Library</a>
         </nav>
 
         <!-- Actions -->
         <div class="flex items-center space-x-4">
-          <button class="action-btn">
-            <i class="fas fa-search"></i>
-          </button>
           
           <?php if ($logged_in): ?>
             <span class="text-gray-900 font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
@@ -132,7 +130,8 @@ if (isset($_SESSION['username'])) {
         <div class="footer-links">
           <h4 class="footer-heading">Quick Links</h4>
           <ul class="footer-list">
-            <li><a href="index.php" class="footer-link">Discover</a></li>
+            <li><a href="index.php" class="footer-link">Home</a></li>
+            <li><a href="products.php" class="footer-link">Discover</a></li>
             <li><a href="login.php" class="footer-link">Account</a></li>
             <li><a href="login.php" class="footer-link">My Playlists</a></li>
           </ul>
