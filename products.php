@@ -32,8 +32,8 @@ $result = mysqli_query($conn, $sql);
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Products | LuxeHome</title>
-  <meta name="description" content="Browse LuxeHome premium smart home products for living room, kitchen, bedroom and outdoors." />
+  <title>Library | SubWoofer</title>
+  <meta name="description" content="Your new favourite playlist hub where you can create playlists with songs you love, share it with the public, and discover everyone else's playlists!" />
   <link rel="icon" href="images/image.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">

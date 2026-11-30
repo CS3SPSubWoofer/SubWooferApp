@@ -16,7 +16,7 @@ if (isset($_SESSION['username'])) {
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>LuxeHome | Premium Smart Living</title>
+  <title>SubWoofer | Playlist Hub</title>
   <link rel="icon" href="images/image.png">  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
@@ -37,15 +37,15 @@ if (isset($_SESSION['username'])) {
         <a href="index.php" class="flex items-center space-x-3">
           <img src="images/image.png" alt="LuxeHome logo" class="logo-img">
           <div>
-            <h1 class="text-xl font-bold text-gray-900">LuxeHome</h1>
-            <p class="text-xs text-gray-500">Smart Living Elevated</p>
+            <h1 class="text-xl font-bold text-gray-900">SubWoofer</h1>
+            <p class="text-xs text-gray-500">Your Favourite Playlist Hub</p>
           </div>
         </a>
 
         <!-- Navigation -->
         <nav class="hidden md:flex space-x-8">
-          <a href="index.php" class="nav-link active">Home</a>
-          <a href="products.php" class="nav-link">Playlists</a>
+          <a href="index.php" class="nav-link active">Discover</a>
+          <a href="products.php" class="nav-link">Library</a>
         </nav>
 
         <!-- Actions -->
@@ -84,32 +84,28 @@ if (isset($_SESSION['username'])) {
       <div class="hero-content">
         <div class="hero-badge">
           <i class="fas fa-star text-emerald-400"></i>
-          <span class="hero-badge-text">Premium Smart Home Collection</span>
+          <span class="hero-badge-text">Bringing music lovers together</span>
         </div>
         <h1 class="hero-title">
-          Elevate Your<br>
-          <span class="text-gradient">Living Experience</span>
+          SubWoofer<br>
+          <span class="text-gradient">Your Favourite Playlist Hub</span>
         </h1>
         <p class="hero-description">
-          Discover the finest collection of intelligent home technology, meticulously curated for the discerning homeowner who demands excellence in design, performance, and innovation.
+          Build your own playlists and share them with your friends. You can like, comment and collaborate on each others playlists, 
+                    Have fun PlayListing!
         </p>
         <div class="hero-buttons">
-          <a href="products.php" class="btn-primary">
-            Explore Collection
+          <a href="login.php" class="btn-primary">
+            Create your Playlist!
             <i class="fas fa-arrow-right ml-2"></i>
           </a>
-          <a href="contact.php" class="btn-secondary">
-            Book Consultation
+          <a href="products.php" class="btn-secondary">
+            Explore Playlists
           </a>
         </div>
       </div>
       <div class="hero-visual">
-        <div class="hero-card hero-card-back"></div>
-        <div class="hero-card hero-card-front">
-          <div class="card-content">
-            <i class="fas fa-home text-emerald-700 text-6xl mb-4"></i>
-            <h3 class="card-title">Smart Living</h3>
-            <p class="card-subtitle">Redefined for the modern lifestyle</p>
+
           </div>
         </div>
       </div>
@@ -123,49 +119,36 @@ if (isset($_SESSION['username'])) {
         <div class="footer-brand">
           <div class="brand-logo">
             <div class="brand-text">
-              <h3 class="brand-name text-white">LuxeHome</h3>
-              <p class="brand-tagline text-gray-400">Smart Living Elevated</p>
+              <h3 class="brand-name text-white">SubWoofer</h3>
+              <p class="brand-tagline text-gray-400">Playlist Hub</p>
             </div>
           </div>
           <p class="brand-description">
-            Experience the pinnacle of intelligent living with our curated collection of premium smart home technology designed for modern lifestyles.
+            Build your own playlists and share them with your friends. You can like, comment and collaborate on each others playlists, 
+                    Have fun PlayListing!
           </p>
-          <div class="social-links">
-            <a href="#" class="social-link">
-              <i class="fab fa-facebook-f"></i>
-            </a>
-            <a href="#" class="social-link">
-              <i class="fab fa-twitter"></i>
-            </a>
-            <a href="#" class="social-link">
-              <i class="fab fa-instagram"></i>
-            </a>
-            <a href="#" class="social-link">
-              <i class="fab fa-pinterest"></i>
-            </a>
-          </div>
+
         </div>
         <div class="footer-links">
           <h4 class="footer-heading">Quick Links</h4>
           <ul class="footer-list">
-            <li><a href="index.php" class="footer-link">Home</a></li>
-            <li><a href="products.php" class="footer-link">Shop</a></li>
-            <li><a href="about_us.php" class="footer-link">About us</a></li>
-            <li><a href="contact.php" class="footer-link">Contact</a></li>
+            <li><a href="index.php" class="footer-link">Discover</a></li>
+            <li><a href="products.php" class="footer-link">Products</a></li>
+            <li><a href="login.php" class="footer-link">My Playlists</a></li>
           </ul>
         </div>
         <div class="footer-contact">
           <h4 class="footer-heading">Contact</h4>
-          <ul class="footer-list">
+          <!-- <ul class="footer-list">
             <li>hello@luxehome.com</li>
             <li>1-800-LUXE-HOME</li>
             <li>Mon-Fri: 9am-6pm EST</li>
-          </ul>
+          </ul> -->
         </div>
       </div>
       <div class="footer-bottom">
         <p class="footer-copyright">
-          � 2023 LuxeHome. All rights reserved. | 
+          � 2026 SubWoofer. All rights reserved. | 
           <a href="#" class="footer-legal-link">Privacy Policy</a> | 
           <a href="#" class="footer-legal-link">Terms of Service</a>
         </p>
