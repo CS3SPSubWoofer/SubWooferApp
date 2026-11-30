@@ -47,7 +47,7 @@ if (!$playlistStmt) {
 
 $playlists = [];
 $songCount = 0;
-while ($playlist = mysqli_fetch_assoc($playlistResult)) {
+while ($playlist = mysqli_fetch_assoc($playlistStmt)) {
     $playlist['songamount'] = (int)$playlist['songamount'];
     $songCount += $playlist['songamount'];
     $playlists[] = $playlist;
