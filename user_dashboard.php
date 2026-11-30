@@ -31,22 +31,11 @@ if (!$user) {
     die('User account not found.');
 }
 
-$playlistQuery = 
-    "SELECT
-        p.listid,
-        p.listname,
-        p.description,
-        p.img,
-        COUNT(s.listid) AS song_count
-    FROM playlist p
-    LEFT JOIN songs s ON s.listid = p.listid
-    WHERE p.uid = ?
-    GROUP BY
-        p.listid,
-        p.listname,
-        p.description,
-        p.img
-    ORDER BY p.listid DESC
+$playlistQuery = "
+    SELECT listid, uid, listname, songamount
+    FROM playlist
+    WHERE uid = ?
+    ORDER BY listid DESC
 ";
 
 $playlistStmt = mysqli_prepare($conn, $playlistQuery);
