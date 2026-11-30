@@ -107,7 +107,7 @@ $result = mysqli_query($conn, $sql);
         <nav class="hidden md:flex space-x-8">
           <a href="index.php" class="nav-link">Home</a>
           <a href="playlistsphp" class="nav-link active">Discover</a>
-          <a href="login.php" class="nav-link">Library</a>
+          <a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="nav-link">Library</a>
         </nav>
 
         <!-- Actions -->
@@ -216,7 +216,7 @@ $result = mysqli_query($conn, $sql);
             <li><a href="index.php" class="footer-link">Home</a></li>
             <li><a href="playlists.php" class="footer-link">Discover</a></li>
             <li><a href="login.php" class="footer-link">Account</a></li>
-            <li><a href="login.php" class="footer-link">My Playlists</a></li>
+            <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">My Playlists</a></li>
           </ul>
         </div>
         

@@ -46,7 +46,7 @@ if (isset($_SESSION['username'])) {
         <nav class="hidden md:flex space-x-8">
           <a href="index.php" class="nav-link active">Home</a>
           <a href="playlists.php" class="nav-link">Discover</a>
-          <a href="login.php" class="nav-link">Library</a>
+          <a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="nav-link">Library</a>
         </nav>
 
         <!-- Actions -->
@@ -133,7 +133,7 @@ if (isset($_SESSION['username'])) {
             <li><a href="index.php" class="footer-link">Home</a></li>
             <li><a href="playlists.php" class="footer-link">Discover</a></li>
             <li><a href="user_dashboard.php" class="footer-link">Account</a></li>
-            <li><a href="login.php" class="footer-link">My Playlists</a></li>
+            <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">My Playlists</a></li>
           </ul>
         </div>
           <!-- <ul class="footer-list">
