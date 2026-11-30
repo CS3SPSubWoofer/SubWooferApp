@@ -96,15 +96,16 @@ $result = mysqli_query($conn, $sql);
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center py-4">
         <a href="index.php" class="flex items-center space-x-3">
-          <img src="images/image.png" alt="LuxeHome logo" class="logo-img">
+          <!-- <img src="images/image.png" alt="LuxeHome logo" class="logo-img"> -->
           <div>
-            <h1 class="text-xl font-bold text-gray-900">LuxeHome</h1>
-            <p class="text-xs text-gray-500">Smart Living Elevated</p>
+            <h1 class="text-xl font-bold text-gray-900">SubWoofer</h1>
+            <p class="text-xs text-gray-500">PlayList Hub</p>
           </div>
         </a>
 
         <!-- Navigation -->
         <nav class="hidden md:flex space-x-8">
+          <a href="index.php" class="nav-link">Home</a>
           <a href="products.php" class="nav-link active">Discover</a>
           <a href="login.php" class="nav-link">Library</a>
         </nav>
@@ -209,7 +210,6 @@ $result = mysqli_query($conn, $sql);
                     Have fun PlayListing!
           </p>
         </div>
-        
         <div class="footer-links">
           <h4 class="footer-heading">Quick Links</h4>
           <ul class="footer-list">

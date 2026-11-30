@@ -35,7 +35,7 @@ if (isset($_SESSION['username'])) {
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center py-4">
         <a href="index.php" class="flex items-center space-x-3">
-          <img src="images/image.png" alt="LuxeHome logo" class="logo-img">
+          <!-- <img src="images/image.png" alt="LuxeHome logo" class="logo-img"> -->
           <div>
             <h1 class="text-xl font-bold text-gray-900">SubWoofer</h1>
             <p class="text-xs text-gray-500">Your Favourite Playlist Hub</p>
@@ -45,7 +45,7 @@ if (isset($_SESSION['username'])) {
         <!-- Navigation -->
         <nav class="hidden md:flex space-x-8">
           <a href="index.php" class="nav-link active">Home</a>
-          <a href="products.php" class="nav-link active">Discover</a>
+          <a href="products.php" class="nav-link">Discover</a>
           <a href="login.php" class="nav-link">Library</a>
         </nav>
 
