@@ -7,7 +7,7 @@ require_once 'dbh.php';
 
 $user_id = $_SESSION['uid'];
 
-if(isset($_POST["add_product"])) {
+if(isset($_POST["add_playlist"])) {
     $playlist_name = $_POST['listname'];
     $playlist_description = $_POST['description'];
     $playlist_img = $_FILES['img']['name'];
@@ -30,7 +30,7 @@ if(isset($_POST["add_product"])) {
     $data = mysqli_query($conn,$sql);
 
     if($data) {
-        header('location: add_product.php');
+        header('location: add_playlist.php');
     }
 }
 ?>
@@ -39,7 +39,7 @@ if(isset($_POST["add_product"])) {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Add Playlist - Admin Dashboard</title>
+    <title>Add Playlist</title>
     <link rel="icon" href="/images/image.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/style.css">
@@ -50,7 +50,7 @@ if(isset($_POST["add_product"])) {
     <div class="admin-wrapper">
         <!-- Sidebar -->
         <div class="admin-sidebar">
-            <h2>Admin Dashboard</h2>
+            <h2>User Profile</h2>
             <ul> 
                 <li> 
                     <a href="/admin_dash.php">
@@ -59,39 +59,15 @@ if(isset($_POST["add_product"])) {
                     </a>
                 </li>
                 <li> 
-                    <a href="add_product.php" class="active">
+                    <a href="add_playlist.php" class="active">
                         <i class="fas fa-plus-circle"></i>
-                        <span>Add Products</span>
+                        <span>Add Playlist</span>
                     </a>
                 </li>
                 <li> 
                     <a href="add_song.php" class="active">
                         <i class="fas fa-plus-circle"></i>
                         <span>Add Songs</span>
-                    </a>
-                </li>
-                <li> 
-                    <a href="view_product.php">
-                        <i class="fas fa-eye"></i>
-                        <span>View Products</span>
-                    </a>
-                </li>
-                <li> 
-                    <a href="/admin_users.php">
-                        <i class="fas fa-users"></i>
-                        <span>Users</span>
-                    </a>
-                </li>
-                <li> 
-                    <a href="/admin_warranty.php">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Warranty</span>
-                    </a>
-                </li>
-                <li> 
-                    <a href="#">
-                        <i class="fas fa-chart-bar"></i>
-                        <span>Analytics</span>
                     </a>
                 </li>
             </ul>
@@ -101,7 +77,7 @@ if(isset($_POST["add_product"])) {
         <div class="admin-main">
             <!-- Header -->
             <div class="admin-header">
-                <h1>Add New Product</h1>
+                <h1>Add New Playlist</h1>
                 <div style="display: flex; gap: 1rem; align-items: center;">
                     <span style="color: #4b5563; font-weight: 500;">
                         Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>
@@ -112,7 +88,7 @@ if(isset($_POST["add_product"])) {
                     </a>
                     <a href="/index.php" class="logout-btn">
                         <i class="fas fa-sign-out-alt"></i>
-                        Logout
+                        Exit Profile
                     </a>
                 </div>
             </div>
@@ -133,16 +109,12 @@ if(isset($_POST["add_product"])) {
                 <div class="welcome-message" style="margin-bottom: 2rem; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);">
                     <h2 class="welcome-title" style="color: #065f46;">
                         <i class="fas fa-check-circle"></i>
-                        Product Added Successfully!
+                        Playlist Added Successfully!
                     </h2>
                     <p class="welcome-text" style="color: #047857;">
-                        The product has been added to the database and is now available in the store.
+                        The playlist has been added to the database and is now available in the store.
                     </p>
                     <div style="margin-top: 1rem;">
-                        <a href="view_product.php" class="btn-edit" style="margin-right: 0.5rem;">
-                            <i class="fas fa-eye"></i>
-                            View All Products
-                        </a>
                         <a href="/admin_dash.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
                             <i class="fas fa-tachometer-alt"></i>
                             Go to Dashboard
@@ -164,7 +136,7 @@ if(isset($_POST["add_product"])) {
                     
                     
                     <div class="form-group">
-                        <label for="img">Product Image *</label>
+                        <label for="img">Playlist Image *</label>
                         <input type="file" id="img" name="img" class="form-control" accept="image/*" required>
                         <small style="color: #6b7280; font-size: 0.875rem; display: block; margin-top: 0.25rem;">
                             Upload a playlist image (JPG, PNG, etc.)

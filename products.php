@@ -106,9 +106,7 @@ $result = mysqli_query($conn, $sql);
         <!-- Navigation -->
         <nav class="hidden md:flex space-x-8">
           <a href="index.php" class="nav-link">Home</a>
-          <a href="products.php" class="nav-link active">Shop</a>
-          <a href="about_us.php" class="nav-link">About us</a>
-          <a href="contact.php" class="nav-link">Contact</a>
+          <a href="products.php" class="nav-link active">Playlists</a>
         </nav>
 
         <!-- Actions -->
@@ -118,16 +116,8 @@ $result = mysqli_query($conn, $sql);
           </button>
           
           <?php if ($logged_in): ?>
-            <a href="cart.php" class="action-btn relative">
-              <i class="fas fa-shopping-cart"></i>
-              <span class="cart-badge">3</span>
-            </a>
             <span class="text-gray-900 font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
           <?php else: ?>
-            <a href="cart.php" class="action-btn relative">
-              <i class="fas fa-shopping-cart"></i>
-              <span class="cart-badge">0</span>
-            </a>
             <a href="login.php" class="action-btn">
               <i class="fas fa-user"></i>
             </a>
@@ -140,12 +130,8 @@ $result = mysqli_query($conn, $sql);
             <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm">Log out</button>
           </form>
           
-          <?php 
-          // Check if user is admin (you'll need to adjust this based on your user roles)
-          // For now, showing admin dash for all logged-in users
-          ?>
           <form method="POST" action="admin_dash.php">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Admin Dash</button>
+            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Profile</button>
           </form>
         </div>
         <?php endif; ?>
@@ -166,19 +152,9 @@ $result = mysqli_query($conn, $sql);
               id="searchInput" 
               type="text" 
               name="search"
-              placeholder="Search products, e.g. Smart Lamp, Thermostat"
+              placeholder="Search Playlists!"
               class="w-full p-3 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
             />
-
-            <!-- NEED TO ADD CATEGORY!!!!! -->
-            <select id="categoryFilter" name="catSearch" class="p-3 border rounded-md">
-              <option value="">All categories</option>
-              <option value="Living Room">Living Room</option>
-              <option value="Kitchen">Kitchen</option>
-              <option value="Bedroom">Bedroom</option>
-              <option value="Bathroom">Bathroom</option>
-              <option value="Outdoor">Outdoor</option>
-            </select>
 
             <button 
               type="submit" 
@@ -194,7 +170,7 @@ $result = mysqli_query($conn, $sql);
 
     <!-- Products Grid with php -->
     <div class="py-8">
-      <h2 class="text-2xl font-semibold mb-6">Featured LuxeHome Products</h2>
+      <h2 class="text-2xl font-semibold mb-6">Playlists</h2>
       <div id="productsGrid" class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
 
         <?php while($row = mysqli_fetch_assoc($result)) { ?>

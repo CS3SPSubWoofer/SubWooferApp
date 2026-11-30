@@ -70,13 +70,9 @@ if (isset($_SESSION['username'])) {
             </form>
             <?php if (!empty($_SESSION['is_admin']) && $_SESSION['is_admin'] == 1): ?>
             <form method="POST" action="admin_dash.php">
-              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Admin Dash</button>
+              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Profile</button>
             </form>
             <?php endif; ?>
-        	<form method="POST" action="customer_dash.php">
-              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Customer Dash</button>
-            </form>
-          </div>
         <?php endif; ?>
       </div>
     </div>

@@ -40,7 +40,7 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Add Playlist - Admin Dashboard</title>
+    <title>Add Song</title>
     <link rel="icon" href="/images/image.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/style.css">
@@ -51,7 +51,7 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
     <div class="admin-wrapper">
         <!-- Sidebar -->
         <div class="admin-sidebar">
-            <h2>Admin Dashboard</h2>
+            <h2>User Profile</h2>
             <ul> 
                 <li> 
                     <a href="/admin_dash.php">
@@ -60,33 +60,15 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
                     </a>
                 </li>
                 <li> 
-                    <a href="add_product.php" class="active">
+                    <a href="add_playlist.php" class="active">
                         <i class="fas fa-plus-circle"></i>
-                        <span>Add Products</span>
+                        <span>Add Playlist</span>
                     </a>
                 </li>
                 <li> 
-                    <a href="view_product.php">
-                        <i class="fas fa-eye"></i>
-                        <span>View Products</span>
-                    </a>
-                </li>
-                <li> 
-                    <a href="/admin_users.php">
-                        <i class="fas fa-users"></i>
-                        <span>Users</span>
-                    </a>
-                </li>
-                <li> 
-                    <a href="/admin_warranty.php">
-                        <i class="fas fa-clipboard-list"></i>
-                        <span>Warranty</span>
-                    </a>
-                </li>
-                <li> 
-                    <a href="#">
-                        <i class="fas fa-chart-bar"></i>
-                        <span>Analytics</span>
+                    <a href="add_song.php" class="active">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add Songs</span>
                     </a>
                 </li>
             </ul>
@@ -96,7 +78,7 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
         <div class="admin-main">
             <!-- Header -->
             <div class="admin-header">
-                <h1>Add New Product</h1>
+                <h1>Add New Song</h1>
                 <div style="display: flex; gap: 1rem; align-items: center;">
                     <span style="color: #4b5563; font-weight: 500;">
                         Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>
@@ -107,7 +89,7 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
                     </a>
                     <a href="/index.php" class="logout-btn">
                         <i class="fas fa-sign-out-alt"></i>
-                        Logout
+                        Exit Profile
                     </a>
                 </div>
             </div>
@@ -115,29 +97,25 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
             <!-- Form Container -->
             <div class="admin-form-container">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                    <h2 class="section-title">Add New Product to Store</h2>
+                    <h2 class="section-title">Add New Song to a Playlist</h2>
                     <a href="/admin_dash.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
                         <i class="fas fa-tachometer-alt"></i>
                         View Dashboard
                     </a>
                 </div>
                 
-                <p class="welcome-text" style="margin-bottom: 2rem;">Fill in the details below to add a new product to the LuxeHome store.</p>
+                <p class="welcome-text" style="margin-bottom: 2rem;">Fill in the details below to add a song to your desired playlist</p>
                 
                 <?php if(isset($data) && $data): ?>
                 <div class="welcome-message" style="margin-bottom: 2rem; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);">
                     <h2 class="welcome-title" style="color: #065f46;">
                         <i class="fas fa-check-circle"></i>
-                        Product Added Successfully!
+                        Song Added Successfully!
                     </h2>
                     <p class="welcome-text" style="color: #047857;">
-                        The product has been added to the database and is now available in the store.
+                        The song has been added.
                     </p>
                     <div style="margin-top: 1rem;">
-                        <a href="view_product.php" class="btn-edit" style="margin-right: 0.5rem;">
-                            <i class="fas fa-eye"></i>
-                            View All Products
-                        </a>
                         <a href="/admin_dash.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
                             <i class="fas fa-tachometer-alt"></i>
                             Go to Dashboard
