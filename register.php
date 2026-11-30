@@ -91,20 +91,6 @@ if (isset($_SESSION['username'])) {
             color: #047857;
         }
         
-        .cart-badge {
-            position: absolute;
-            top: -0.5rem;
-            right: -0.5rem;
-            background: #059669;
-            color: white;
-            font-size: 0.75rem;
-            border-radius: 50%;
-            width: 1.25rem;
-            height: 1.25rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
     </style>
 </head>
 <body>
@@ -133,16 +119,8 @@ if (isset($_SESSION['username'])) {
                     </button>
                     
                     <?php if ($logged_in): ?>
-                        <a href="cart.php" class="action-btn relative">
-                            <i class="fas fa-shopping-cart"></i>
-                            <span class="cart-badge">3</span>
-                        </a>
                         <span class="text-gray-900 font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
                     <?php else: ?>
-                        <a href="cart.php" class="action-btn relative">
-                            <i class="fas fa-shopping-cart"></i>
-                            <span class="cart-badge">0</span>
-                        </a>
                         <a href="login.php" class="action-btn">
                             <i class="fas fa-user"></i>
                         </a>

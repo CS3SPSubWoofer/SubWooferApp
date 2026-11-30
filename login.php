@@ -120,25 +120,6 @@ if (isset($_SESSION['username'])) {
                 </div>
             </div>
 
-            <!--Admin Login-->
-            <div class="login-box"> 
-                <h3>Admin Login</h3>
-                <form action="admin_dash.php"> 
-                    <label>Email</label>
-                    <input type="email" required>
-
-                    <label>Password</label>
-                    <input type="password" required>
-                    <button type="submit" class="login-btn admin">Login As Admin</button>
-                </form>
-                <!--Forgot Password-->
-                <div class="text-center"> 
-                    <a href="#" class="forgot">Forgot Your Password?</a>
-                    <p class="forgot-text">Don't Have An account?
-                        <a href="register.php">Register</a>
-                    </p>
-                </div>
-            </div>
         </div>
     </section>
 
