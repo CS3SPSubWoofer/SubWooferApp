@@ -96,7 +96,7 @@ if (isset($_SESSION['username'])) {
                     Have fun PlayListing!
         </p>
         <div class="hero-buttons">
-          <a href="login.php" class="btn-primary">
+          <a href="<?= isset($_SESSION['uid']) ? 'php_functions/add_playlist.php' : 'login.php' ?>" class="btn-primary">
             Create your Playlist!
             <i class="fas fa-arrow-right ml-2"></i>
           </a>
