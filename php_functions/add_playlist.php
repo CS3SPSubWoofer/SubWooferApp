@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
 
     $stmt = mysqli_prepare(
         $conn,
-        'INSERT INTO playlist (uid, listname, description, img) VALUES (?, ?, ?, ?)'
+        'INSERT INTO playlist (uid, listname, songamount, description, img) VALUES (?, ?, 0, ?, ?)'
     );
     if (!$stmt) {
         error_log('Unable to prepare playlist insert: ' . mysqli_error($conn));

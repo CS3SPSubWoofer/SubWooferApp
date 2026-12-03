@@ -31,17 +31,18 @@ CREATE TABLE `playlist` (
   `listid` int(11) NOT NULL,
   `uid` int(11) NOT NULL,
   `listname` varchar(256) NOT NULL,
+  `songamount` int(11) NOT NULL DEFAULT 0,
   `description` longtext NOT NULL,
-  `img` varchar(255) NOT NULL
+  `img` varchar(255) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data for table `playlist`
 --
 
-INSERT INTO `playlist` (`listid`, `uid`, `listname`, `description`, `img`) VALUES
-(1, 1, 'six seven', 'adwadwadwadada', '1796054306.'),
-(2, 1, 'gvygyvy', 'gvygvygv', '1796054372.');
+INSERT INTO `playlist` (`listid`, `uid`, `listname`, `songamount`, `description`, `img`) VALUES
+(1, 1, 'six seven', 1, 'adwadwadwadada', '1796054306.'),
+(2, 1, 'gvygyvy', 1, 'gvygvygv', '1796054372.');
 
 -- --------------------------------------------------------
 
