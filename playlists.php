@@ -125,6 +125,18 @@ $result = mysqli_query($conn, $sql);
     .playlist-name {
         color: #f9fafb;
     }
+    .playlist-image-placeholder {
+        display: flex;
+        width: 100%;
+        height: 12rem;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 0.75rem;
+        border-radius: 0.375rem;
+        background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+        color: #a7f3d0;
+        font-size: 2rem;
+    }
     .playlist-description {
         color: #d1d5db;
     }
@@ -227,9 +239,13 @@ $result = mysqli_query($conn, $sql);
         <?php while($row = mysqli_fetch_assoc($result)) { ?>
         <article class="playlist-card rounded-xl shadow p-4">
             <a href="productDetails.php?id=<?php echo $row['listid']; ?>" class="block">
-                <img src="product_image/<?php echo $row['img']; ?>" 
-                     alt="<?php echo htmlspecialchars($row['listname']); ?>" 
-                     class="w-full h-48 object-cover rounded-md mb-3">
+                <?php if (!empty($row['img'])): ?>
+                    <img src="playlist_img/<?php echo htmlspecialchars($row['img'], ENT_QUOTES, 'UTF-8'); ?>"
+                         alt="<?php echo htmlspecialchars($row['listname'], ENT_QUOTES, 'UTF-8'); ?>"
+                         class="w-full h-48 object-cover rounded-md mb-3">
+                <?php else: ?>
+                    <div class="playlist-image-placeholder" aria-hidden="true"><i class="fas fa-music"></i></div>
+                <?php endif; ?>
 
                 <h3 class="playlist-name font-semibold text-lg"><?php echo htmlspecialchars($row['listname']); ?></h3>
 

@@ -5,33 +5,75 @@ error_reporting(E_ALL);
 session_start();
 require_once 'dbh.php';
 
-$user_id = $_SESSION['uid'];
+if (!isset($_SESSION['uid'])) {
+    header('Location: ../login.php');
+    exit;
+}
 
-if(isset($_POST["add_playlist"])) {
-    $playlist_name = $_POST['listname'];
-    $playlist_description = $_POST['description'];
-    $playlist_img = $_FILES['img']['name'];
+$userId = (int)$_SESSION['uid'];
+$playlistAdded = isset($_GET['added']) && $_GET['added'] === '1';
 
-    $tmp = explode(".",$product_img);
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
+    $playlistName = trim($_POST['listname'] ?? '');
+    $playlistDescription = trim($_POST['description'] ?? '');
+    $imageFilename = '';
+    $uploadedPath = '';
 
-    $newfilename = round(microtime(true)). '.' .end($tmp);
-
-    $uploadpath = "../playlist_img/". $newfilename;
-
-    move_uploaded_file($_FILES['img']['tmp_name'], $uploadpath);
-
-    $playlist_name = mysqli_real_escape_string($conn, $playlist_name);
-    $playlist_description = mysqli_real_escape_string($conn, $playlist_description);
-    $newfilename = mysqli_real_escape_string($conn, $newfilename);
-
-    $sql = "INSERT into playlist(uid,listname, description, img) 
-    Values('$user_id','$playlist_name','$playlist_description','$newfilename')";
-
-    $data = mysqli_query($conn,$sql);
-
-    if($data) {
-        header('location: add_playlist.php');
+    $stmt = mysqli_prepare(
+        $conn,
+        'INSERT INTO playlist (uid, listname, description, img) VALUES (?, ?, ?, ?)'
+    );
+    if (!$stmt) {
+        error_log('Unable to prepare playlist insert: ' . mysqli_error($conn));
+        die('Unable to create the playlist.');
     }
+
+    if (!mysqli_stmt_bind_param($stmt, 'isss', $userId, $playlistName, $playlistDescription, $imageFilename)) {
+        error_log('Unable to bind playlist insert: ' . mysqli_stmt_error($stmt));
+        die('Unable to create the playlist.');
+    }
+
+    $imageUpload = $_FILES['img'] ?? null;
+    if ($imageUpload && $imageUpload['error'] !== UPLOAD_ERR_NO_FILE) {
+        if ($imageUpload['error'] !== UPLOAD_ERR_OK) {
+            die('The image upload failed.');
+        }
+
+        $fileInfo = new finfo(FILEINFO_MIME_TYPE);
+        $mimeType = $fileInfo->file($imageUpload['tmp_name']);
+        $allowedImageTypes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/gif' => 'gif',
+            'image/webp' => 'webp',
+        ];
+        if (!isset($allowedImageTypes[$mimeType])) {
+            die('Please upload a valid JPG, PNG, GIF, or WebP image.');
+        }
+
+        $imageFilename = bin2hex(random_bytes(16)) . '.' . $allowedImageTypes[$mimeType];
+        $uploadDirectory = __DIR__ . '/../playlist_img';
+        if (!is_dir($uploadDirectory) && !mkdir($uploadDirectory, 0755, true) && !is_dir($uploadDirectory)) {
+            die('Unable to prepare the image upload directory.');
+        }
+
+        $uploadedPath = $uploadDirectory . DIRECTORY_SEPARATOR . $imageFilename;
+        if (!move_uploaded_file($imageUpload['tmp_name'], $uploadedPath)) {
+            die('Unable to save the uploaded image.');
+        }
+    }
+
+    if (!mysqli_stmt_execute($stmt)) {
+        error_log('Unable to insert playlist: ' . mysqli_stmt_error($stmt));
+        if ($uploadedPath !== '' && !unlink($uploadedPath)) {
+            error_log('Unable to remove unused uploaded image: ' . $uploadedPath);
+        }
+        die('Unable to create the playlist.');
+    }
+
+    mysqli_stmt_close($stmt);
+    header('Location: add_playlist.php?added=1');
+    exit;
 }
 ?>
 <!DOCTYPE html>
@@ -44,9 +86,52 @@ if(isset($_POST["add_playlist"])) {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/adminstyle.css"> 
+    <style>
+        .add-playlist-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #022c22 100%);
+            color: #f9fafb;
+        }
+        .add-playlist-page .admin-main {
+            background: transparent;
+        }
+        .add-playlist-page .admin-header,
+        .add-playlist-page .admin-form-container {
+            background: #111827;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #f9fafb;
+        }
+        .add-playlist-page .admin-header h1,
+        .add-playlist-page .section-title {
+            color: #f9fafb;
+        }
+        .add-playlist-page .welcome-text,
+        .add-playlist-page .form-group label {
+            color: #d1d5db;
+        }
+        .add-playlist-page .form-control {
+            background: #0f172a;
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #f9fafb;
+        }
+        .add-playlist-page .form-control:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+        .add-playlist-page .add-playlist-success {
+            background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+            border-left-color: #10b981;
+        }
+        .add-playlist-page .add-playlist-success .welcome-title {
+            color: #a7f3d0;
+        }
+        .add-playlist-page .add-playlist-success .welcome-text {
+            color: #d1fae5;
+        }
+    </style>
 </head>
 
-<body>
+<body class="add-playlist-page">
     <div class="admin-wrapper">
         <!-- Sidebar -->
         <div class="admin-sidebar">
@@ -56,6 +141,12 @@ if(isset($_POST["add_playlist"])) {
                     <a href="/admin_dash.php">
                         <i class="fas fa-tachometer-alt"></i>
                         <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="/index.php">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
                     </a>
                 </li>
                 <li> 
@@ -79,7 +170,7 @@ if(isset($_POST["add_playlist"])) {
             <div class="admin-header">
                 <h1>Add New Playlist</h1>
                 <div style="display: flex; gap: 1rem; align-items: center;">
-                    <span style="color: #4b5563; font-weight: 500;">
+                    <span style="color: #d1d5db; font-weight: 500;">
                         Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>
                     </span>
                     <a href="/admin_dash.php" class="btn-edit" style="padding: 0.5rem 1rem;">
@@ -96,23 +187,23 @@ if(isset($_POST["add_playlist"])) {
             <!-- Form Container -->
             <div class="admin-form-container">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                    <h2 class="section-title">Add New Product to Store</h2>
+                    <h2 class="section-title">Create a Playlist</h2>
                     <a href="/admin_dash.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
                         <i class="fas fa-tachometer-alt"></i>
                         View Dashboard
                     </a>
                 </div>
                 
-                <p class="welcome-text" style="margin-bottom: 2rem;">Fill in the details below to add a new product to the LuxeHome store.</p>
+                <p class="welcome-text" style="margin-bottom: 2rem;">Add a name and description for your playlist. You can upload an image if you want.</p>
                 
-                <?php if(isset($data) && $data): ?>
-                <div class="welcome-message" style="margin-bottom: 2rem; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);">
-                    <h2 class="welcome-title" style="color: #065f46;">
+                <?php if ($playlistAdded): ?>
+                <div class="welcome-message add-playlist-success" style="margin-bottom: 2rem;">
+                    <h2 class="welcome-title">
                         <i class="fas fa-check-circle"></i>
                         Playlist Added Successfully!
                     </h2>
-                    <p class="welcome-text" style="color: #047857;">
-                        The playlist has been added to the database and is now available in the store.
+                    <p class="welcome-text">
+                        Your playlist has been added and is available to discover.
                     </p>
                     <div style="margin-top: 1rem;">
                         <a href="/admin_dash.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
@@ -136,15 +227,15 @@ if(isset($_POST["add_playlist"])) {
                     
                     
                     <div class="form-group">
-                        <label for="img">Playlist Image *</label>
-                        <input type="file" id="img" name="img" class="form-control" accept="image/*" required>
-                        <small style="color: #6b7280; font-size: 0.875rem; display: block; margin-top: 0.25rem;">
-                            Upload a playlist image (JPG, PNG, etc.)
+                        <label for="img">Playlist Image (optional)</label>
+                        <input type="file" id="img" name="img" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp">
+                        <small style="color: #d1d5db; font-size: 0.875rem; display: block; margin-top: 0.25rem;">
+                            Optional: JPG, PNG, GIF, or WebP
                         </small>
                     </div>
                     
                     <div class="form-group" style="margin-top: 2rem; display: flex; gap: 1rem;">
-                        <button type="submit" name="add_product" class="btn-submit">
+                        <button type="submit" name="add_playlist" class="btn-submit">
                             <i class="fas fa-save"></i>
                             Add Playlist
                         </button>
