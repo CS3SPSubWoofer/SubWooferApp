@@ -114,10 +114,54 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
             gap: 0.75rem;
             align-items: center;
         }
+        .dashboard-theme {
+            background: linear-gradient(135deg, #0f172a 0%, #022c22 100%);
+            color: #f9fafb;
+        }
+        .dashboard-theme .admin-main {
+            background: transparent;
+        }
+        .dashboard-theme .admin-header,
+        .dashboard-theme .dashboard-card,
+        .dashboard-theme .activity-section,
+        .dashboard-theme .playlist-card {
+            background: #111827;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #f9fafb;
+        }
+        .dashboard-theme .admin-header h1,
+        .dashboard-theme .card-header h3,
+        .dashboard-theme .card-stat,
+        .dashboard-theme .section-title {
+            color: #f9fafb;
+        }
+        .dashboard-theme .card-label,
+        .dashboard-theme .playlist-description {
+            color: #d1d5db;
+        }
+        .dashboard-theme .welcome-message {
+            background: linear-gradient(135deg, #0f172a 0%, #022c22 100%);
+            border-left-color: #10b981;
+            color: #f9fafb;
+        }
+        .dashboard-theme .welcome-title {
+            color: #6ee7b7;
+        }
+        .dashboard-theme .welcome-text {
+            color: #d1d5db;
+        }
+        .dashboard-theme .card-icon,
+        .dashboard-theme .playlist-placeholder {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+            color: #a7f3d0;
+        }
+        .dashboard-theme .activity-section > p {
+            color: #d1d5db;
+        }
     </style>
 </head>
 <body>
-    <div class="admin-wrapper">
+    <div class="admin-wrapper dashboard-theme">
         <aside class="admin-sidebar">
             <h2>My Account</h2>
             <ul>
@@ -134,7 +178,7 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
             <header class="admin-header">
                 <h1>My Dashboard</h1>
                 <div class="dashboard-actions">
-                    <span style="color:#4b5563;font-weight:500;">Welcome, <?= h($user['username']) ?></span>
+                    <span style="color:#d1d5db;font-weight:500;">Welcome, <?= h($user['username']) ?></span>
                     <a href="index.php" class="btn-edit">Home</a>
                     <form method="POST" action="php_functions/logout.php">
                         <button type="submit" class="logout-btn">Log out</button>
@@ -196,7 +240,7 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
                                 <div class="playlist-card-content">
                                     <h3 class="section-title" style="margin-bottom:.5rem;"><?= h($playlist['listname']) ?></h3>
                                     <p class="playlist-description"><?= h($playlist['description']) ?></p>
-                                    <p style="margin:.75rem 0;color:#047857;font-weight:600;">
+                                    <p style="margin:.75rem 0;color:#6ee7b7;font-weight:600;">
                                         <?= $playlist['song_count'] ?> <?= $playlist['song_count'] === 1 ? 'song' : 'songs' ?>
                                     </p>
                                     <div class="dashboard-actions">
