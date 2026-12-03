@@ -321,7 +321,7 @@ $playlistImage = basename((string)$playlist['img']);
             <a class="detail-brand" href="index.php">SubWoofer</a>
             <nav class="detail-nav" aria-label="Main navigation">
                 <a href="index.php">Home</a>
-                <a href="playlists.php">Discover Playlists</a>
+                <a href="playlists.php">Discover</a>
                 <a href="<?= $userId ? 'user_dashboard.php' : 'login.php' ?>">Library</a>
             </nav>
             <div class="detail-account">
@@ -364,7 +364,7 @@ $playlistImage = basename((string)$playlist['img']);
                     <a class="btn-edit" href="playlists.php"><i class="fas fa-arrow-left"></i> Discover playlists</a>
                     <?php if ($isOwner): ?>
                         <a class="btn-edit" href="php_functions/add_song.php?id=<?= (int)$playlistId ?>"><i class="fas fa-plus"></i> Add song</a>
-                        <form method="POST" action="productDetails.php?id=<?= (int)$playlistId ?>" onsubmit="return confirm('Delete this playlist and all of its songs? This action cannot be undone.');">
+                        <form method="POST" action="playlistdetails.php?id=<?= (int)$playlistId ?>" onsubmit="return confirm('Delete this playlist and all of its songs? This action cannot be undone.');">
                             <input type="hidden" name="csrf_token" value="<?= h($_SESSION['playlist_delete_token']) ?>">
                             <button class="delete-button" type="submit" name="delete_playlist" value="1">
                                 <i class="fas fa-trash"></i> Delete playlist

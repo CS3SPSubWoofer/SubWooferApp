@@ -17,6 +17,6 @@ $sql = "INSERT INTO reviews (user_id, product_id, review, rating, review_date)
 
 mysqli_query($conn,$sql);
 
-header("Location: ../productDetails.php?id=".$product_id);
+header("Location: ../playlistdetails.php?id=".$product_id);
 exit();
 ?>

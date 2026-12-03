@@ -238,7 +238,7 @@ $result = mysqli_query($conn, $sql);
 
         <?php while($row = mysqli_fetch_assoc($result)) { ?>
         <article class="playlist-card rounded-xl shadow p-4">
-            <a href="productDetails.php?id=<?php echo $row['listid']; ?>" class="block">
+            <a href="playlistdetails.php?id=<?php echo $row['listid']; ?>" class="block">
                 <?php if (!empty($row['img'])): ?>
                     <img src="playlist_img/<?php echo htmlspecialchars($row['img'], ENT_QUOTES, 'UTF-8'); ?>"
                          alt="<?php echo htmlspecialchars($row['listname'], ENT_QUOTES, 'UTF-8'); ?>"

@@ -252,7 +252,7 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
                                         <?= $playlist['songamount'] ?> <?= $playlist['songamount'] === 1 ? 'song' : 'songs' ?>
                                     </p>
                                     <div class="dashboard-actions">
-                                        <a href="productDetails.php?id=<?= (int)$playlist['listid'] ?>" class="btn-edit">View playlist</a>
+                                        <a href="playlistdetails.php?id=<?= (int)$playlist['listid'] ?>" class="btn-edit">View playlist</a>
                                         <a href="php_functions/add_song.php?id=<?= (int)$playlist['listid'] ?>" class="btn-edit">Add song</a>
                                     </div>
                                 </div>
