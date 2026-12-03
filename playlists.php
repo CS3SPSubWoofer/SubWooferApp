@@ -87,9 +87,59 @@ $result = mysqli_query($conn, $sql);
         align-items: center;
         justify-content: center;
     }
+    .playlist-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, #0f172a 0%, #022c22 100%);
+        color: #f9fafb;
+    }
+    .playlist-search {
+        background: transparent;
+    }
+    .playlist-search-panel {
+        background: #111827;
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        transition: all 0.3s ease;
+    }
+    .playlist-search-panel:hover {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.25);
+    }
+    .playlist-search-input {
+        background: #0f172a;
+        border-color: rgba(16, 185, 129, 0.35);
+        color: #f9fafb;
+    }
+    .playlist-search-input::placeholder {
+        color: #9ca3af;
+    }
+    .playlist-card {
+        overflow: hidden;
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        background: #111827;
+        transition: all 0.3s ease;
+    }
+    .playlist-card:hover {
+        transform: translateY(-0.5rem);
+        border-color: rgba(16, 185, 129, 0.6);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3);
+    }
+    .playlist-name {
+        color: #f9fafb;
+    }
+    .playlist-description {
+        color: #d1d5db;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .playlist-card,
+        .playlist-search-panel {
+            transition: none;
+        }
+        .playlist-card:hover {
+            transform: none;
+        }
+    }
   </style>
 </head>
-<body class="bg-gray-50">
+<body class="playlist-page">
 
   <!-- Header -->
   <header class="bg-gray-900 shadow-sm sticky top-0 z-50">
@@ -143,10 +193,10 @@ $result = mysqli_query($conn, $sql);
   <!-- Main Content -->
   <main id="main-content" class="max-w-7xl mx-auto px-4 py-8">
     <!-- Search Bar -->
-    <section class="py-8 bg-gray-100">
+    <section class="playlist-search py-8">
       <div class="max-w-6xl mx-auto px-4">
         <form action="" method="GET">
-          <div class="bg-white rounded-xl shadow-sm p-6 flex gap-4 items-center">
+          <div class="playlist-search-panel rounded-xl shadow-sm p-6 flex gap-4 items-center">
             
             <!-- Search -->
             <input 
@@ -154,12 +204,12 @@ $result = mysqli_query($conn, $sql);
               type="text" 
               name="search"
               placeholder="Search Playlists!"
-              class="w-full p-3 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
+              class="playlist-search-input w-full p-3 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
             />
 
             <button 
               type="submit" 
-              class="bg-emerald-600 text-white px-4 py-3 rounded-md hover:bg-emerald-700"
+              class="bg-emerald-600 text-white px-4 py-3 rounded-md hover:bg-emerald-700 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
             >
               Search
             </button>
@@ -171,19 +221,19 @@ $result = mysqli_query($conn, $sql);
 
     <!-- Products Grid with php -->
     <div class="py-8">
-      <h2 class="text-2xl font-semibold mb-6">Playlists</h2>
+      <h2 class="text-2xl font-semibold mb-6 text-white">Playlists</h2>
       <div id="productsGrid" class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
 
         <?php while($row = mysqli_fetch_assoc($result)) { ?>
-        <article class="bg-white rounded-xl shadow p-4 hover:shadow-md transition">
+        <article class="playlist-card rounded-xl shadow p-4">
             <a href="productDetails.php?id=<?php echo $row['listid']; ?>" class="block">
                 <img src="product_image/<?php echo $row['img']; ?>" 
                      alt="<?php echo htmlspecialchars($row['listname']); ?>" 
                      class="w-full h-48 object-cover rounded-md mb-3">
 
-                <h3 class="font-semibold text-lg"><?php echo htmlspecialchars($row['listname']); ?></h3>
+                <h3 class="playlist-name font-semibold text-lg"><?php echo htmlspecialchars($row['listname']); ?></h3>
 
-                <p class="text-sm text-gray-500 mb-2">
+                <p class="playlist-description text-sm mb-2">
                     <?php echo substr($row['description'], 0, 60) . "..."; ?>
                 </p>
 
