@@ -1,39 +1,88 @@
 <?php
-ini_set('display_errors', 1);
-ini_set('display_startup_errors', 1);
-error_reporting(E_ALL);
 session_start();
 require_once 'dbh.php';
 
-
 if (!isset($_SESSION['uid'])) {
-    die("You must be logged in to add a song.");
+    header('Location: ../login.php');
+    exit;
 }
 
-$user_id = intval($_SESSION['uid']);
+$userId = (int)$_SESSION['uid'];
+$selectedListId = filter_var($_GET['id'] ?? 0, FILTER_VALIDATE_INT);
+$selectedListId = $selectedListId !== false && $selectedListId > 0 ? $selectedListId : 0;
+$formError = '';
+$songAdded = isset($_GET['added']) && $_GET['added'] === '1';
 
-$selected_list_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
+function h($value)
+{
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+}
 
-if(isset($_POST["add_song"])) {
-    $song_name = $_POST['songname'];
-    $song_link = $_POST['songlink'];
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_song'])) {
+    $listId = filter_var($_POST['listid'] ?? 0, FILTER_VALIDATE_INT);
+    $songName = trim($_POST['songname'] ?? '');
+    $songLink = trim($_POST['songlink'] ?? '');
 
-    $song_name = mysqli_real_escape_string($conn, $song_name);
-    $song_link = mysqli_real_escape_string($conn, $song_link);
-    $list_id   = intval($_POST['listid']);
-
-    $sql = "INSERT into songs(songname,songlink, listid) 
-    Values('$song_name','$song_link','$list_id')";
-
-    $data = mysqli_query($conn,$sql);
-
-    if($data) {
-        header('location: add_song.php');
+    if ($listId === false || $listId < 1 || $songName === '' || $songLink === '') {
+        $formError = 'Choose a playlist and enter both the song name and link.';
+        $selectedListId = $listId !== false && $listId > 0 ? $listId : 0;
+    } else {
+        $insertStmt = mysqli_prepare(
+            $conn,
+            'INSERT INTO songs (songname, songlink, listid)
+             SELECT ?, ?, listid FROM playlist WHERE listid = ? AND uid = ?'
+        );
+        if (!$insertStmt) {
+            error_log('Unable to prepare song insert: ' . mysqli_error($conn));
+            $formError = 'Unable to add this song right now.';
+        } else {
+            mysqli_stmt_bind_param($insertStmt, 'ssii', $songName, $songLink, $listId, $userId);
+            if (!mysqli_stmt_execute($insertStmt)) {
+                error_log('Unable to add song: ' . mysqli_stmt_error($insertStmt));
+                $formError = 'Unable to add this song right now.';
+            } elseif (mysqli_stmt_affected_rows($insertStmt) !== 1) {
+                $formError = 'Choose one of your own playlists before adding a song.';
+            } else {
+                mysqli_stmt_close($insertStmt);
+                header('Location: add_song.php?id=' . $listId . '&added=1');
+                exit;
+            }
+            mysqli_stmt_close($insertStmt);
+        }
+        $selectedListId = $listId;
     }
 }
 
-$playlists_sql = "SELECT * FROM playlist WHERE uid = $user_id"; 
-$playlists_result = mysqli_query($conn, $playlists_sql);
+$playlistsStmt = mysqli_prepare(
+    $conn,
+    'SELECT listid, listname FROM playlist WHERE uid = ? ORDER BY listid DESC'
+);
+if (!$playlistsStmt) {
+    error_log('Unable to prepare user playlists query: ' . mysqli_error($conn));
+    die('Unable to load your playlists.');
+}
+mysqli_stmt_bind_param($playlistsStmt, 'i', $userId);
+if (!mysqli_stmt_execute($playlistsStmt)) {
+    error_log('Unable to load user playlists: ' . mysqli_stmt_error($playlistsStmt));
+    die('Unable to load your playlists.');
+}
+$playlistsResult = mysqli_stmt_get_result($playlistsStmt);
+if (!$playlistsResult) {
+    error_log('Unable to retrieve user playlists: ' . mysqli_stmt_error($playlistsStmt));
+    die('Unable to load your playlists.');
+}
+$playlists = mysqli_fetch_all($playlistsResult, MYSQLI_ASSOC);
+
+$selectedPlaylistExists = false;
+foreach ($playlists as $playlist) {
+    if ((int)$playlist['listid'] === $selectedListId) {
+        $selectedPlaylistExists = true;
+        break;
+    }
+}
+if (!$selectedPlaylistExists) {
+    $selectedListId = 0;
+}
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -45,9 +94,60 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/adminstyle.css"> 
+    <style>
+        .add-song-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #022c22 100%);
+            color: #f9fafb;
+        }
+        .add-song-page .admin-main {
+            background: transparent;
+        }
+        .add-song-page .admin-header,
+        .add-song-page .admin-form-container {
+            background: #111827;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            color: #f9fafb;
+        }
+        .add-song-page .admin-header h1,
+        .add-song-page .section-title {
+            color: #f9fafb;
+        }
+        .add-song-page .welcome-text,
+        .add-song-page .form-group label {
+            color: #d1d5db;
+        }
+        .add-song-page .form-control {
+            background: #0f172a;
+            border-color: rgba(16, 185, 129, 0.35);
+            color: #f9fafb;
+        }
+        .add-song-page .form-control:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+        .add-song-page .add-song-success {
+            background: linear-gradient(135deg, #064e3b 0%, #022c22 100%);
+            border-left-color: #10b981;
+        }
+        .add-song-page .add-song-success .welcome-title {
+            color: #a7f3d0;
+        }
+        .add-song-page .add-song-success .welcome-text {
+            color: #d1fae5;
+        }
+        .add-song-error {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border: 1px solid #f87171;
+            border-radius: 0.5rem;
+            background: rgba(127, 29, 29, 0.35);
+            color: #fecaca;
+        }
+    </style>
 </head>
 
-<body>
+<body class="add-song-page">
     <div class="admin-wrapper">
         <!-- Sidebar -->
         <div class="admin-sidebar">
@@ -67,8 +167,14 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
                     </a>
                 </li>
                 <?php endif; ?>
+                <li>
+                    <a href="/index.php">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                </li>
                 <li> 
-                    <a href="add_playlist.php" class="active">
+                    <a href="add_playlist.php">
                         <i class="fas fa-plus-circle"></i>
                         <span>Add Playlist</span>
                     </a>
@@ -88,20 +194,19 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
             <div class="admin-header">
                 <div>
                     <h1>Add New Song</h1>
-                    <p style="margin:.25rem 0 0;color:#6b7280;font-size:.8rem;">Your Favourite Playlist Hub</p>
+                    <p style="margin:.25rem 0 0;color:#d1d5db;font-size:.8rem;">Your Favourite Playlist Hub</p>
                 </div>
                 <div style="display: flex; gap: 1rem; align-items: center;">
-                    <span style="color: #4b5563; font-weight: 500;">
-                        Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>
+                    <span style="color: #d1d5db; font-weight: 500;">
+                        Welcome, <?= h($_SESSION['username'] ?? 'User') ?>
                     </span>
-                    <a href="/user_dashboard.php" class="btn-edit" style="padding: 0.5rem 1rem;">
+                    <a href="/user_dashboard.php" class="btn-edit">
                         <i class="fas fa-arrow-left"></i>
                         Back to Dashboard
                     </a>
-                    <a href="/index.php" class="logout-btn">
-                        <i class="fas fa-sign-out-alt"></i>
-                        Exit Profile
-                    </a>
+                    <form method="POST" action="logout.php">
+                        <button type="submit" class="logout-btn">Log out</button>
+                    </form>
                 </div>
             </div>
 
@@ -109,27 +214,33 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
             <div class="admin-form-container">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                     <h2 class="section-title">Add New Song to a Playlist</h2>
-                    <a href="/user_dashboard.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
-                        <i class="fas fa-tachometer-alt"></i>
-                        View Dashboard
-                    </a>
+                    <?php if ($selectedListId > 0): ?>
+                        <a href="/playlistdetails.php?id=<?= (int)$selectedListId ?>" class="btn-edit">
+                            <i class="fas fa-music"></i> View Playlist
+                        </a>
+                    <?php else: ?>
+                        <a href="/user_dashboard.php" class="btn-edit">
+                            <i class="fas fa-tachometer-alt"></i> View Dashboard
+                        </a>
+                    <?php endif; ?>
                 </div>
                 
                 <p class="welcome-text" style="margin-bottom: 2rem;">Fill in the details below to add a song to your desired playlist</p>
                 
-                <?php if(isset($data) && $data): ?>
-                <div class="welcome-message" style="margin-bottom: 2rem; background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);">
-                    <h2 class="welcome-title" style="color: #065f46;">
+                <?php if ($formError !== ''): ?>
+                    <div class="add-song-error" role="alert"><?= h($formError) ?></div>
+                <?php endif; ?>
+
+                <?php if ($songAdded && $selectedListId > 0): ?>
+                <div class="welcome-message add-song-success" style="margin-bottom: 2rem;">
+                    <h2 class="welcome-title">
                         <i class="fas fa-check-circle"></i>
                         Song Added Successfully!
                     </h2>
-                    <p class="welcome-text" style="color: #047857;">
-                        The song has been added.
-                    </p>
+                    <p class="welcome-text">The song has been added to your playlist.</p>
                     <div style="margin-top: 1rem;">
-                        <a href="/user_dashboard.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
-                            <i class="fas fa-tachometer-alt"></i>
-                            Go to Dashboard
+                        <a href="/playlistdetails.php?id=<?= (int)$selectedListId ?>" class="btn-submit">
+                            <i class="fas fa-music"></i> View Playlist
                         </a>
                     </div>
                 </div>
@@ -141,12 +252,12 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
                         <label for="listid">Select PlayList</label>
                         <select id="listid" name="listid" class="form-control" rows="4" required>
                             <option value="">Choose A PlayList </option>
-                            <?php while ($pl = mysqli_fetch_assoc($playlists_result)): ?>
-                                <option value="<?php echo $pl['listid'];?>"
-                                    <?php if ($pl['listid'] == $selected_list_id) echo 'selected'; ?>>
-                                    <?php echo htmlspecialchars($pl['listname']); ?>
+                            <?php foreach ($playlists as $playlist): ?>
+                                <option value="<?= (int)$playlist['listid'] ?>"
+                                    <?= (int)$playlist['listid'] === $selectedListId ? 'selected' : '' ?>>
+                                    <?= h($playlist['listname']) ?>
                                 </option>
-                            <?php endwhile; ?>
+                            <?php endforeach; ?>
 
                         </select>
                     </div>
