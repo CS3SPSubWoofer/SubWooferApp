@@ -192,6 +192,13 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
                 <p class="welcome-text">Manage the playlists you have created and add songs to them.</p>
             </section>
 
+            <?php if (isset($_GET['deleted']) && $_GET['deleted'] === '1'): ?>
+                <section class="welcome-message" role="status" style="margin-top:1rem;">
+                    <h2 class="welcome-title"><i class="fas fa-check-circle"></i> Playlist deleted</h2>
+                    <p class="welcome-text">The playlist and its songs have been removed from your library.</p>
+                </section>
+            <?php endif; ?>
+
             <section class="dashboard-cards" aria-label="Account overview">
                 <article class="dashboard-card">
                     <div class="card-header">

@@ -1,259 +1,429 @@
-<?php 
+<?php
 session_start();
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
-// Check if user is logged in
-$logged_in = false;
-$username = "";
-
-if (isset($_SESSION['username'])) {
-  $logged_in = true;
-  $username = $_SESSION['username'];
-}
-
 require_once 'php_functions/dbh.php';
 
-
-if (isset($_GET['id'])) {
-  $id = intval($_GET['id']);
-
-  $playlist_sql = "SELECT * FROM playlist WHERE listid = $id"; 
-  $playlist_res = mysqli_query($conn, $playlist_sql);
-
-  if (mysqli_num_rows($playlist_res) == 0) {
-    die("Playlist not found");
-  }
-
- 
-  $sql = "SELECT * FROM songs WHERE listid = $id";
-  $result = mysqli_query($conn, $sql);
-
-} else {
-  die("No playlist ID Provided");
+if (!$conn) {
+    die('Unable to connect to the database.');
 }
 
+mysqli_set_charset($conn, 'utf8mb4');
 
+function h($value)
+{
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+}
 
-?> 
+$playlistId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+if (!$playlistId || $playlistId < 1) {
+    http_response_code(400);
+    die('A valid playlist ID is required.');
+}
 
-<!doctype html>
+if (empty($_SESSION['playlist_delete_token'])) {
+    $_SESSION['playlist_delete_token'] = bin2hex(random_bytes(32));
+}
+
+$playlistStmt = mysqli_prepare(
+    $conn,
+    'SELECT p.listid, p.uid, p.listname, p.description, p.img, u.username
+     FROM playlist p
+     LEFT JOIN users u ON u.uid = p.uid
+     WHERE p.listid = ?'
+);
+if (!$playlistStmt) {
+    error_log('Unable to prepare playlist details query: ' . mysqli_error($conn));
+    die('Unable to load this playlist.');
+}
+
+mysqli_stmt_bind_param($playlistStmt, 'i', $playlistId);
+if (!mysqli_stmt_execute($playlistStmt)) {
+    error_log('Unable to execute playlist details query: ' . mysqli_stmt_error($playlistStmt));
+    die('Unable to load this playlist.');
+}
+$playlistResult = mysqli_stmt_get_result($playlistStmt);
+if (!$playlistResult) {
+    error_log('Unable to retrieve playlist details: ' . mysqli_stmt_error($playlistStmt));
+    die('Unable to load this playlist.');
+}
+$playlist = mysqli_fetch_assoc($playlistResult);
+
+if (!$playlist) {
+    http_response_code(404);
+    die('Playlist not found.');
+}
+
+$userId = isset($_SESSION['uid']) ? (int)$_SESSION['uid'] : 0;
+$isOwner = $userId > 0 && $userId === (int)$playlist['uid'];
+$errorMessage = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_playlist'])) {
+    $submittedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])
+        ? $_POST['csrf_token']
+        : '';
+
+    if (!$isOwner) {
+        http_response_code(403);
+        $errorMessage = 'Only the playlist owner can delete this playlist.';
+    } elseif (!hash_equals($_SESSION['playlist_delete_token'], $submittedToken)) {
+        http_response_code(400);
+        $errorMessage = 'Your request could not be verified. Refresh the page and try again.';
+    } else {
+        try {
+            if (!mysqli_begin_transaction($conn)) {
+                error_log('Unable to begin playlist deletion transaction: ' . mysqli_error($conn));
+                $errorMessage = 'Unable to delete this playlist right now.';
+            } else {
+                $deleteSongsStmt = mysqli_prepare($conn, 'DELETE FROM songs WHERE listid = ?');
+                if (!$deleteSongsStmt) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
+                mysqli_stmt_bind_param($deleteSongsStmt, 'i', $playlistId);
+                mysqli_stmt_execute($deleteSongsStmt);
+                mysqli_stmt_close($deleteSongsStmt);
+
+                $deletePlaylistStmt = mysqli_prepare(
+                    $conn,
+                    'DELETE FROM playlist WHERE listid = ? AND uid = ?'
+                );
+                if (!$deletePlaylistStmt) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
+                mysqli_stmt_bind_param($deletePlaylistStmt, 'ii', $playlistId, $userId);
+                mysqli_stmt_execute($deletePlaylistStmt);
+
+                if (mysqli_stmt_affected_rows($deletePlaylistStmt) !== 1) {
+                    mysqli_stmt_close($deletePlaylistStmt);
+                    mysqli_rollback($conn);
+                    $errorMessage = 'This playlist could not be found or is no longer available to you.';
+                } else {
+                    mysqli_stmt_close($deletePlaylistStmt);
+                    if (!mysqli_commit($conn)) {
+                        throw new mysqli_sql_exception(mysqli_error($conn));
+                    }
+                    header('Location: user_dashboard.php?deleted=1');
+                    exit;
+                }
+            }
+        } catch (mysqli_sql_exception $exception) {
+            mysqli_rollback($conn);
+            error_log('Unable to delete playlist ' . $playlistId . ': ' . $exception->getMessage());
+            $errorMessage = 'Unable to delete this playlist right now.';
+        }
+    }
+}
+
+$songsStmt = mysqli_prepare($conn, 'SELECT songname, songlink FROM songs WHERE listid = ?');
+if (!$songsStmt) {
+    error_log('Unable to prepare playlist songs query: ' . mysqli_error($conn));
+    die('Unable to load this playlist’s songs.');
+}
+mysqli_stmt_bind_param($songsStmt, 'i', $playlistId);
+if (!mysqli_stmt_execute($songsStmt)) {
+    error_log('Unable to execute playlist songs query: ' . mysqli_stmt_error($songsStmt));
+    die('Unable to load this playlist’s songs.');
+}
+$songsResult = mysqli_stmt_get_result($songsStmt);
+if (!$songsResult) {
+    error_log('Unable to retrieve playlist songs: ' . mysqli_stmt_error($songsStmt));
+    die('Unable to load this playlist’s songs.');
+}
+$songs = mysqli_fetch_all($songsResult, MYSQLI_ASSOC);
+$playlistImage = basename((string)$playlist['img']);
+?>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>PlayList View</title>
-  <meta name="description" content="Product details and images for LuxeHome smart home products." />
-  
-  <!-- Favicon -->
-  <link rel="icon" href="images/image.png">
-  
-  <!-- Tailwind & Font Awesome -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
-  <!-- CSS Files -->
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="css/accessibility.css">
-  <link rel="stylesheet" href="adminstyle.css">
-  
-  <style>
-    .logo-img{ 
-        width:48px; 
-        height:48px; 
-        border-radius:50%; 
-        object-fit:cover;
-    }
-    
-    .nav-link {
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: #d1d5db;
-        transition: color 0.3s ease;
-    }
-    
-    .nav-link.active {
-        color: #34d399;
-        border-bottom: 2px solid #34d399;
-        padding-bottom: 0.25rem;
-    }
-    
-    .nav-link:hover {
-        color: #6ee7b7;
-    }
-    
-    .action-btn {
-        color: #d1d5db;
-        transition: color 0.3s ease;
-    }
-    
-    .action-btn:hover {
-        color: #6ee7b7;
-    }
-    
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= h($playlist['listname']) ?> | SubWoofer</title>
+    <meta name="description" content="View playlist details and songs on SubWoofer.">
+    <link rel="icon" href="images/image.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/accessibility.css">
+    <style>
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0f172a 0%, #022c22 100%);
+            color: #f9fafb;
+        }
+        .detail-header {
+            background: #111827;
+            border-bottom: 1px solid rgba(16, 185, 129, 0.25);
+        }
+        .detail-header-inner {
+            max-width: 80rem;
+            margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .detail-brand {
+            color: #fff;
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .detail-nav, .detail-account, .detail-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .detail-nav a, .detail-account a {
+            color: #d1d5db;
+            text-decoration: none;
+        }
+        .detail-nav a:hover, .detail-account a:hover {
+            color: #6ee7b7;
+        }
+        .detail-main {
+            max-width: 64rem;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 4rem;
+        }
+        .playlist-panel, .songs-panel {
+            background: #111827;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 1rem;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.2);
+        }
+        .playlist-panel {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(240px, 0.8fr);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .playlist-cover, .playlist-placeholder {
+            width: 100%;
+            min-height: 280px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #064e3b 0%, #047857 100%);
+            color: #a7f3d0;
+        }
+        .playlist-placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+        .playlist-info {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .playlist-info h1 {
+            margin: 0 0 1rem;
+            font-size: clamp(1.75rem, 4vw, 2.5rem);
+            color: #fff;
+            overflow-wrap: anywhere;
+        }
+        .playlist-description, .playlist-meta {
+            color: #d1d5db;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+        .playlist-meta {
+            margin-top: 1rem;
+            color: #6ee7b7;
+            font-weight: 600;
+        }
+        .detail-actions {
+            margin-top: 1.5rem;
+        }
+        .delete-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: 0;
+            border-radius: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: #b91c1c;
+            color: #fff;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .delete-button:hover {
+            background: #991b1b;
+        }
+        .detail-error {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border: 1px solid #f87171;
+            border-radius: 0.5rem;
+            background: rgba(127, 29, 29, 0.35);
+            color: #fecaca;
+        }
+        .songs-panel {
+            padding: 1.5rem;
+        }
+        .songs-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+        .songs-heading h2 {
+            margin: 0;
+            color: #fff;
+            font-size: 1.5rem;
+        }
+        .song-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .song-list li {
+            display: flex;
+            justify-content: space-between;
+            gap: 1.5rem;
+            padding: 1rem 0;
+            border-top: 1px solid rgba(209, 213, 219, 0.15);
+        }
+        .song-name {
+            color: #fff;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+        .song-link {
+            max-width: 55%;
+            color: #a7f3d0;
+            overflow-wrap: anywhere;
+            text-align: right;
+        }
+        .empty-songs {
+            margin: 0;
+            padding: 1rem 0;
+            color: #d1d5db;
+        }
+        @media (max-width: 640px) {
+            .detail-main { padding: 2rem 1rem; }
+            .playlist-panel { grid-template-columns: 1fr; }
+            .playlist-cover, .playlist-placeholder { min-height: 210px; max-height: 280px; }
+            .playlist-info { padding: 1.5rem; }
+            .songs-panel { padding: 1.25rem; }
+            .song-list li { flex-direction: column; gap: 0.5rem; }
+            .song-link { max-width: 100%; text-align: left; }
+        }
+    </style>
 </head>
-<body class="bg-gray-50">
-
-<!-- Header -->
-  <header class="bg-gray-900 shadow-sm sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div class="flex justify-between items-center py-4">
-        <a href="index.php" class="flex items-center space-x-3">
-          <img src="images/image.png" alt="LuxeHome logo" class="logo-img">
-          <div>
-            <h1 class="text-xl font-bold text-white">LuxeHome</h1>
-            <p class="text-xs text-gray-300">Smart Living Elevated</p>
-          </div>
-        </a>
-  
-  	    <!-- Navigation -->
-        <nav class="hidden md:flex space-x-8">
-          <a href="index.php" class="nav-link">Home</a>
-          <a href="products.php" class="nav-link active">Playlists</a>
-        </nav>
-
-        <div class="flex items-center space-x-4">
-          <a href="products.php" class="nav-link hover:text-emerald-600">Back to PlayLists</a>
-          
-          <?php if ($logged_in): ?>
-            <span class="text-white font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
-          <?php else: ?>
-            <a href="login.php" class="action-btn">
-              <i class="fas fa-user"></i>
-            </a>
-          <?php endif; ?>
-        </div>
-        
-        <?php if ($logged_in): ?>
-          <div class="flex items-center space-x-2 ml-4">
-            <form method="POST" action="php_functions/logout.php">
-              <button type="submit" class="logout-btn">Log out</button>
-            </form>
-            <form method="POST" action="user_dashboard.php">
-              <button type="submit" class="btn-edit">User Profile</button>
-            </form>
-            <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
-              <form method="POST" action="admin_dash.php">
-                <button type="submit" class="btn-edit">Admin Dashboard</button>
-              </form>
-            <?php endif; ?>
-          </div>
-        <?php endif; ?>
-      </div>
-    </div>
-  </header>
-
-      <!-- Products Table -->
-          <div class="admin-table-container">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
-                    <h2 class="section-title">All Songs</h2>
-                    <div style="display: flex; gap: 1rem;">
-                        <a href="/user_dashboard.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
-                            <i class="fas fa-tachometer-alt"></i>
-                            User Profile
-                        </a>
-                        <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
-                        <a href="/admin_dash.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
-                            <i class="fas fa-user-shield"></i>
-                            Admin Dashboard
-                        </a>
-                        <?php endif; ?>
-                        <a href="php_functions/add_song.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
-                            <i class="fas fa-plus"></i>
-                            Add New Songs
-                        </a>
-                    </div>
-                </div>
-
-                <?php if(mysqli_num_rows($result) > 0): ?>
-                <div class="admin-table-wrapper">
-                    <table class="admin-table">
-                        <thead>
-                            <tr>
-                                <th>Name</th>
-                                <th>Link</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <?php while($row = mysqli_fetch_assoc($result)): ?>
-                            <tr>
-                                <td><?php echo htmlspecialchars($row['songname']); ?></td>
-                                <td style="max-width: 300px;"><?php echo htmlspecialchars($row['songlink']); ?></td>
-                                <td>
-                                    <div class="action-buttons">
-                                        <a onclick="return confirm('You are about to delete a song. Are you sure you want to continue?');" 
-                                           href="view_product.php?id=<?php echo $row['songname']; ?>" 
-                                           class="btn-delete">
-                                            <i class="fas fa-trash"></i>
-                                            Delete
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                            <?php endwhile; ?>
-                        </tbody>
-                    </table>
-                </div>
+<body>
+    <header class="detail-header">
+        <div class="detail-header-inner">
+            <a class="detail-brand" href="index.php">SubWoofer</a>
+            <nav class="detail-nav" aria-label="Main navigation">
+                <a href="index.php">Home</a>
+                <a href="playlists.php">Discover Playlists</a>
+                <a href="<?= $userId ? 'user_dashboard.php' : 'login.php' ?>">Library</a>
+            </nav>
+            <div class="detail-account">
+                <?php if ($userId): ?>
+                    <a href="user_dashboard.php"><?= h($_SESSION['username'] ?? 'My Account') ?></a>
+                    <form method="POST" action="php_functions/logout.php">
+                        <button type="submit" class="logout-btn">Log out</button>
+                    </form>
+                    <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
+                        <a class="btn-edit" href="admin_dash.php">Admin Dashboard</a>
+                    <?php endif; ?>
                 <?php else: ?>
-                <div class="welcome-message" style="margin-top: 2rem; background: linear-gradient(135deg, #fef3c7 0%, #fef3c7 100%); border-left: 4px solid #f59e0b;">
-                    <h2 class="welcome-title" style="color: #92400e;">
-                        <i class="fas fa-exclamation-circle"></i>
-                        No Songs Found
-                    </h2>
-                    <p class="welcome-text" style="color: #b45309;">
-                        Click Add Song to get started
-                    </p>
-                    <div style="margin-top: 1rem;">
-                        <a href="add_song.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
-                            <i class="fas fa-plus"></i>
-                            Add Song
-                        </a>
-                    </div>
-                </div>
+                    <a class="btn-edit" href="login.php">Log in</a>
                 <?php endif; ?>
-                
             </div>
         </div>
-    </div>
+    </header>
 
+    <main class="detail-main">
+        <?php if ($errorMessage !== ''): ?>
+            <div class="detail-error" role="alert"><?= h($errorMessage) ?></div>
+        <?php endif; ?>
 
-  <!-- Footer -->
-  <footer class="footer">
-    <div class="footer-container">
-      <div class="footer-grid">
-        <div class="footer-brand">
-          <div class="brand-logo">
-            <div class="brand-text">
-              <h3 class="brand-name">SubWoofer</h3>
-              <p class="brand-tagline">Playlist Hub</p>
+        <section class="playlist-panel" aria-labelledby="playlist-title">
+            <?php if ($playlistImage !== ''): ?>
+                <img class="playlist-cover" src="playlist_img/<?= h($playlistImage) ?>" alt="Cover for <?= h($playlist['listname']) ?>">
+            <?php else: ?>
+                <div class="playlist-placeholder" aria-hidden="true"><i class="fas fa-music"></i></div>
+            <?php endif; ?>
+            <div class="playlist-info">
+                <h1 id="playlist-title"><?= h($playlist['listname']) ?></h1>
+                <p class="playlist-description"><?= $playlist['description'] !== '' ? h($playlist['description']) : 'No description provided.' ?></p>
+                <p class="playlist-meta">
+                    <?= count($songs) ?> <?= count($songs) === 1 ? 'song' : 'songs' ?>
+                    <?php if (!empty($playlist['username'])): ?>
+                        &middot; Created by <?= h($playlist['username']) ?>
+                    <?php endif; ?>
+                </p>
+                <div class="detail-actions">
+                    <a class="btn-edit" href="playlists.php"><i class="fas fa-arrow-left"></i> Discover playlists</a>
+                    <?php if ($isOwner): ?>
+                        <a class="btn-edit" href="php_functions/add_song.php?id=<?= (int)$playlistId ?>"><i class="fas fa-plus"></i> Add song</a>
+                        <form method="POST" action="productDetails.php?id=<?= (int)$playlistId ?>" onsubmit="return confirm('Delete this playlist and all of its songs? This action cannot be undone.');">
+                            <input type="hidden" name="csrf_token" value="<?= h($_SESSION['playlist_delete_token']) ?>">
+                            <button class="delete-button" type="submit" name="delete_playlist" value="1">
+                                <i class="fas fa-trash"></i> Delete playlist
+                            </button>
+                        </form>
+                    <?php endif; ?>
+                </div>
             </div>
-          </div>
-          <p class="brand-description">
-            Build your own playlists and share them with your friends. Have fun PlayListing!
-          </p>
+        </section>
+
+        <section class="songs-panel" aria-labelledby="songs-title">
+            <div class="songs-heading">
+                <h2 id="songs-title"><i class="fas fa-headphones"></i> Songs</h2>
+            </div>
+            <?php if ($songs): ?>
+                <ul class="song-list">
+                    <?php foreach ($songs as $song): ?>
+                        <li>
+                            <span class="song-name"><?= h($song['songname']) ?></span>
+                            <span class="song-link"><?= h($song['songlink']) ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p class="empty-songs">This playlist does not have any songs yet.</p>
+            <?php endif; ?>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="brand-logo">
+                        <div class="brand-text">
+                            <h3 class="brand-name">SubWoofer</h3>
+                            <p class="brand-tagline">Playlist Hub</p>
+                        </div>
+                    </div>
+                    <p class="brand-description">Build your own playlists and share them with your friends. Have fun PlayListing!</p>
+                </div>
+                <div class="footer-links">
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <ul class="footer-list">
+                        <li><a href="index.php" class="footer-link">Home</a></li>
+                        <li><a href="playlists.php" class="footer-link">Discover</a></li>
+                        <li><a href="<?= $userId ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">Account</a></li>
+                        <li><a href="<?= $userId ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">My Playlists</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">
+                    © 2026 SubWoofer. All rights reserved. |
+                    <a href="#" class="footer-legal-link">Privacy Policy</a> |
+                    <a href="#" class="footer-legal-link">Terms of Service</a>
+                </p>
+            </div>
         </div>
-        
-        <div class="footer-links">
-          <h4 class="footer-heading">Quick Links</h4>
-          <ul class="footer-list">
-            <li><a href="index.php" class="footer-link">Home</a></li>
-            <li><a href="playlists.php" class="footer-link">Discover</a></li>
-            <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">Account</a></li>
-            <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">My Playlists</a></li>
-          </ul>
-        </div>
-      </div>
-      
-      <div class="footer-bottom">
-        <p class="footer-copyright">
-          © 2026 SubWoofer. All rights reserved. |
-          <a href="#" class="footer-legal-link">Privacy Policy</a> | 
-          <a href="#" class="footer-legal-link">Terms of Service</a>
-        </p>
-      </div>
-    </div>
-  </footer>
+    </footer>
 </body>
 </html>
