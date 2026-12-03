@@ -86,7 +86,10 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
         <div class="admin-main">
             <!-- Header -->
             <div class="admin-header">
-                <h1>Add New Song</h1>
+                <div>
+                    <h1>Add New Song</h1>
+                    <p style="margin:.25rem 0 0;color:#6b7280;font-size:.8rem;">Your Favourite Playlist Hub</p>
+                </div>
                 <div style="display: flex; gap: 1rem; align-items: center;">
                     <span style="color: #4b5563; font-weight: 500;">
                         Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>

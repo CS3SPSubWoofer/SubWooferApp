@@ -162,10 +162,20 @@ $playlistImage = basename((string)$playlist['img']);
             flex-wrap: wrap;
         }
         .detail-brand {
+            display: flex;
+            flex-direction: column;
             color: #fff;
+            text-decoration: none;
+        }
+        .detail-brand-name {
             font-size: 1.25rem;
             font-weight: 700;
-            text-decoration: none;
+            line-height: 1.25;
+        }
+        .detail-brand-subtitle {
+            color: #d1d5db;
+            font-size: 0.75rem;
+            font-weight: 400;
         }
         .detail-nav, .detail-account, .detail-actions {
             display: flex;
@@ -318,7 +328,10 @@ $playlistImage = basename((string)$playlist['img']);
 <body>
     <header class="detail-header">
         <div class="detail-header-inner">
-            <a class="detail-brand" href="index.php">SubWoofer</a>
+            <a class="detail-brand" href="index.php">
+                <span class="detail-brand-name">SubWoofer</span>
+                <span class="detail-brand-subtitle">Your Favourite Playlist Hub</span>
+            </a>
             <nav class="detail-nav" aria-label="Main navigation">
                 <a href="index.php">Home</a>
                 <a href="playlists.php">Discover</a>

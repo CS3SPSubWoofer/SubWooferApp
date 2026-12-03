@@ -161,7 +161,7 @@ $result = mysqli_query($conn, $sql);
           <!-- <img src="images/image.png" alt="LuxeHome logo" class="logo-img"> -->
           <div>
             <h1 class="text-xl font-bold text-white">SubWoofer</h1>
-            <p class="text-xs text-gray-300">Your Favourite PlayList Hub</p>
+            <p class="text-xs text-gray-300">Your Favourite Playlist Hub</p>
           </div>
         </a>
 

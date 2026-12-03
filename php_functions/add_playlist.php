@@ -176,7 +176,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
         <div class="admin-main">
             <!-- Header -->
             <div class="admin-header">
-                <h1>Add New Playlist</h1>
+                <div>
+                    <h1>Add New Playlist</h1>
+                    <p style="margin:.25rem 0 0;color:#d1d5db;font-size:.8rem;">Your Favourite Playlist Hub</p>
+                </div>
                 <div style="display: flex; gap: 1rem; align-items: center;">
                     <span style="color: #d1d5db; font-weight: 500;">
                         Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>

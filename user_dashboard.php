@@ -177,7 +177,10 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
 
         <main class="admin-main">
             <header class="admin-header">
-                <h1>My Dashboard</h1>
+                <div>
+                    <h1>My Dashboard</h1>
+                    <p style="margin:.25rem 0 0;color:#d1d5db;font-size:.8rem;">Your Favourite Playlist Hub</p>
+                </div>
                 <div class="dashboard-actions">
                     <span style="color:#d1d5db;font-weight:500;">Welcome, <?= h($user['username']) ?></span>
                     <a href="index.php" class="btn-edit">Home</a>

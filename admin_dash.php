@@ -47,7 +47,10 @@ $username = $_SESSION['username'];
         <!-- Main Content -->
         <div class="admin-main">
             <div class="admin-header">
-                <h1>Dashboard Overview</h1>
+                <div>
+                    <h1>Dashboard Overview</h1>
+                    <p style="margin:.25rem 0 0;color:#6b7280;font-size:.8rem;">Your Favourite Playlist Hub</p>
+                </div>
                 <div style="display: flex; gap: 1rem; align-items: center;">
                     <span style="color: #4b5563; font-weight: 500;">
                         Welcome, <?php echo htmlspecialchars($username); ?>

@@ -68,7 +68,7 @@ if (isset($_SESSION['username'])) {
                 <a href="index.php" class="flex items-center space-x-3">
                     <div>
                         <h1 class="text-xl font-bold text-white">SubWoofer</h1>
-                        <p class="text-xs text-gray-300">Your very own playlist hub</p>
+                        <p class="text-xs text-gray-300">Your Favourite Playlist Hub</p>
                     </div>
                 </a>
 
