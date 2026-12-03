@@ -44,26 +44,26 @@
 }
 
 .nav-link.active {
-  color: #047857;
-  border-bottom: 2px solid #047857;
+  color: #34d399;
+  border-bottom: 2px solid #34d399;
   padding-bottom: 0.25rem;
 }
 
 .nav-link:not(.active) {
-  color: #4b5563;
+  color: #d1d5db;
 }
 
 .nav-link:not(.active):hover {
-  color: #047857;
+  color: #6ee7b7;
 }
 
 .action-btn {
-  color: #4b5563;
+  color: #d1d5db;
   transition: color 0.3s ease;
 }
 
 .action-btn:hover {
-  color: #047857;
+  color: #6ee7b7;
 }
 
 .cart-badge {

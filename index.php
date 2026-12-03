@@ -18,7 +18,7 @@ if (isset($_SESSION['username'])) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SubWoofer | Playlist Hub</title>
   <link rel="icon" href="images/image.png">  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"> -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="style.css">
   <style>
     .logo-img {
@@ -31,14 +31,14 @@ if (isset($_SESSION['username'])) {
 </head>
 <body class="bg-gray-50">
   <!-- Header -->
-  <header class="bg-white shadow-sm sticky top-0 z-50">
+  <header class="bg-black shadow-sm sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center py-4">
         <a href="index.php" class="flex items-center space-x-3">
           <!-- <img src="images/image.png" alt="LuxeHome logo" class="logo-img"> -->
           <div>
-            <h1 class="text-xl font-bold text-gray-900">SubWoofer</h1>
-            <p class="text-xs text-gray-500">Your Favourite Playlist Hub</p>
+            <h1 class="text-xl font-bold text-white">SubWoofer</h1>
+            <p class="text-xs text-gray-300">Your Favourite Playlist Hub</p>
           </div>
         </a>
 
@@ -53,7 +53,7 @@ if (isset($_SESSION['username'])) {
         <div class="flex items-center space-x-4">
           
           <?php if ($logged_in): ?>
-            <span class="text-gray-900 font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
+            <span class="text-white font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
           <?php else: ?>
             <a href="login.php" class="action-btn">
               <i class="fas fa-user"></i>

@@ -68,27 +68,27 @@ if (isset($_GET['id'])) {
     .nav-link {
         font-size: 0.875rem;
         font-weight: 500;
-        color: #4b5563;
+        color: #d1d5db;
         transition: color 0.3s ease;
     }
     
     .nav-link.active {
-        color: #047857;
-        border-bottom: 2px solid #047857;
+        color: #34d399;
+        border-bottom: 2px solid #34d399;
         padding-bottom: 0.25rem;
     }
     
     .nav-link:hover {
-        color: #047857;
+        color: #6ee7b7;
     }
     
     .action-btn {
-        color: #4b5563;
+        color: #d1d5db;
         transition: color 0.3s ease;
     }
     
     .action-btn:hover {
-        color: #047857;
+        color: #6ee7b7;
     }
     
   </style>
@@ -96,14 +96,14 @@ if (isset($_GET['id'])) {
 <body class="bg-gray-50">
 
 <!-- Header -->
-  <header class="bg-white shadow-sm sticky top-0 z-50">
+  <header class="bg-black shadow-sm sticky top-0 z-50">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="flex justify-between items-center py-4">
         <a href="index.php" class="flex items-center space-x-3">
           <img src="images/image.png" alt="LuxeHome logo" class="logo-img">
           <div>
-            <h1 class="text-xl font-bold text-gray-900">LuxeHome</h1>
-            <p class="text-xs text-gray-500">Smart Living Elevated</p>
+            <h1 class="text-xl font-bold text-white">LuxeHome</h1>
+            <p class="text-xs text-gray-300">Smart Living Elevated</p>
           </div>
         </a>
   
@@ -117,7 +117,7 @@ if (isset($_GET['id'])) {
           <a href="products.php" class="nav-link hover:text-emerald-600">Back to PlayLists</a>
           
           <?php if ($logged_in): ?>
-            <span class="text-gray-900 font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
+            <span class="text-white font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
           <?php else: ?>
             <a href="login.php" class="action-btn">
               <i class="fas fa-user"></i>
