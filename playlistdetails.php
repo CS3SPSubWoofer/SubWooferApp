@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'php_functions/dbh.php';
+require_once 'php_functions/song_link_helpers.php';
 
 if (!$conn) {
     die('Unable to connect to the database.');
@@ -309,6 +310,13 @@ $playlistImage = basename((string)$playlist['img']);
             overflow-wrap: anywhere;
             text-align: right;
         }
+        a.song-link {
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+        }
+        a.song-link:hover {
+            color: #6ee7b7;
+        }
         .empty-songs {
             margin: 0;
             padding: 1rem 0;
@@ -397,7 +405,14 @@ $playlistImage = basename((string)$playlist['img']);
                     <?php foreach ($songs as $song): ?>
                         <li>
                             <span class="song-name"><?= h($song['songname']) ?></span>
-                            <span class="song-link"><?= h($song['songlink']) ?></span>
+                            <?php if (isHttpSongUrl($song['songlink'])): ?>
+                                <a class="song-link" href="<?= h($song['songlink']) ?>" target="_blank" rel="noopener noreferrer">
+                                    <?= h($song['songlink']) ?>
+                                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                                </a>
+                            <?php else: ?>
+                                <span class="song-link"><?= h($song['songlink']) ?></span>
+                            <?php endif; ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>

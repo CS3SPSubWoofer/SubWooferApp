@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'dbh.php';
+require_once 'song_link_helpers.php';
 
 if (!isset($_SESSION['uid'])) {
     header('Location: ../login.php');
@@ -26,6 +27,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_song'])) {
     if ($listId === false || $listId < 1 || $songName === '' || $songLink === '') {
         $formError = 'Choose a playlist and enter both the song name and link.';
         $selectedListId = $listId !== false && $listId > 0 ? $listId : 0;
+    } elseif (!isHttpSongUrl($songLink)) {
+        $formError = 'Enter a complete URL beginning with http:// or https://.';
+        $selectedListId = $listId;
     } else {
         $insertStmt = mysqli_prepare(
             $conn,
@@ -268,8 +272,13 @@ if (!$selectedPlaylistExists) {
                     </div>
                     
                     <div class="form-group">
-                        <label for="songlink">Song Link</label>
-                        <textarea id="songlink" name="songlink" class="form-control" rows="4" required></textarea>
+                        <label for="songlink">Song Link *</label>
+                        <input type="url" id="songlink" name="songlink" class="form-control"
+                               placeholder="https://www.youtube.com/watch?v=VIDEO_ID"
+                               aria-describedby="songlink-help" required>
+                        <small id="songlink-help" style="display:block;margin-top:.5rem;color:#d1d5db;line-height:1.5;">
+                            Enter a full URL starting with http:// or https://. You can use YouTube, Spotify, Apple Music, SoundCloud, or another song page. Paywalled services may still require a subscription.
+                        </small>
                     </div>
                     
                     
