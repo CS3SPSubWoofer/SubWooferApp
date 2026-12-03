@@ -128,10 +128,10 @@ if (isset($_GET['id'])) {
         <?php if ($logged_in): ?>
           <div class="flex items-center space-x-2 ml-4">
             <form method="POST" action="php_functions/logout.php">
-              <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm">Log out</button>
+              <button type="submit" class="logout-btn">Log out</button>
             </form>
             <form method="POST" action="admin_dash.php">
-              <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">User Profile</button>
+              <button type="submit" class="btn-edit">User Profile</button>
             </form>
           </div>
         <?php endif; ?>
@@ -214,54 +214,30 @@ if (isset($_GET['id'])) {
       <div class="footer-grid">
         <div class="footer-brand">
           <div class="brand-logo">
-            <img src="images/image.png" alt="LuxeHome Logo" class="logo-img">
-            <div>
-              <h3 class="brand-name">LuxeHome</h3>
-              <p class="brand-tagline">Smart Living Elevated</p>
+            <div class="brand-text">
+              <h3 class="brand-name">SubWoofer</h3>
+              <p class="brand-tagline">Playlist Hub</p>
             </div>
           </div>
           <p class="brand-description">
-            Experience the pinnacle of intelligent living with our curated collection of premium smart home technology designed for modern lifestyles.
+            Build your own playlists and share them with your friends. Have fun PlayListing!
           </p>
-          <div class="social-links">
-            <a href="#" class="social-link">
-              <i class="fab fa-facebook-f"></i>
-            </a>
-            <a href="#" class="social-link">
-              <i class="fab fa-twitter"></i>
-            </a>
-            <a href="#" class="social-link">
-              <i class="fab fa-instagram"></i>
-            </a>
-            <a href="#" class="social-link">
-              <i class="fab fa-pinterest"></i>
-            </a>
-          </div>
         </div>
         
         <div class="footer-links">
           <h4 class="footer-heading">Quick Links</h4>
           <ul class="footer-list">
             <li><a href="index.php" class="footer-link">Home</a></li>
-            <li><a href="products.php" class="footer-link">Shop</a></li>
-            <li><a href="about_us.php" class="footer-link">About us</a></li>
-            <li><a href="contact.php" class="footer-link">Contact</a></li>
-          </ul>
-        </div>
-        
-        <div class="footer-contact">
-          <h4 class="footer-heading">Contact</h4>
-          <ul class="footer-list">
-            <li>hello@luxehome.com</li>
-            <li>1-800-LUXE-HOME</li>
-            <li>Mon-Fri: 9am-6pm EST</li>
+            <li><a href="playlists.php" class="footer-link">Discover</a></li>
+            <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">Account</a></li>
+            <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">My Playlists</a></li>
           </ul>
         </div>
       </div>
       
       <div class="footer-bottom">
         <p class="footer-copyright">
-          © 2023 LuxeHome. All rights reserved. | 
+          © 2026 SubWoofer. All rights reserved. |
           <a href="#" class="footer-legal-link">Privacy Policy</a> | 
           <a href="#" class="footer-legal-link">Terms of Service</a>
         </p>

@@ -54,7 +54,7 @@ if (isset($_SESSION['username'])) {
     <link rel="icon" href="images/image.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="login.css">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="css/accessibility.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
@@ -130,10 +130,10 @@ if (isset($_SESSION['username'])) {
                 <?php if ($logged_in): ?>
                 <div class="flex items-center space-x-2 ml-4">
                     <form method="POST" action="php_functions/logout.php">
-                        <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm">Log out</button>
+                        <button type="submit" class="logout-btn">Log out</button>
                     </form>
                     <form method="POST" action="admin_dash.php">
-                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Admin Dash</button>
+                        <button type="submit" class="btn-edit">Admin Dash</button>
                     </form>
                 </div>
                 <?php endif; ?>
@@ -216,7 +216,7 @@ if (isset($_SESSION['username'])) {
                     <ul class="footer-list">
                         <li><a href="index.php" class="footer-link">Home</a></li>
                         <li><a href="playlists.php" class="footer-link">Discover</a></li>
-                        <li><a href="login.php" class="footer-link">Account</a></li>
+                        <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">Account</a></li>
                         <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">My Playlists</a></li>
                     </ul>
                 </div>
@@ -226,7 +226,7 @@ if (isset($_SESSION['username'])) {
             
             <div class="footer-bottom">
                 <p class="footer-copyright">
-                    � 2026 SubWoofer. All rights reserved. | 
+                    © 2026 SubWoofer. All rights reserved. |
                     <a href="#" class="footer-legal-link">Privacy Policy</a> | 
                     <a href="#" class="footer-legal-link">Terms of Service</a>
                 </p>

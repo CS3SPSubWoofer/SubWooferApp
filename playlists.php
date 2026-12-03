@@ -178,11 +178,11 @@ $result = mysqli_query($conn, $sql);
         <?php if ($logged_in): ?>
         <div class="flex items-center space-x-2">
           <form method="POST" action="php_functions/logout.php">
-            <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm">Log out</button>
+            <button type="submit" class="logout-btn">Log out</button>
           </form>
           
           <form method="POST" action="user_dashboard.php">
-            <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Profile</button>
+            <button type="submit" class="btn-edit">Profile</button>
           </form>
         </div>
         <?php endif; ?>
@@ -251,13 +251,14 @@ $result = mysqli_query($conn, $sql);
     <div class="footer-container">
       <div class="footer-grid">
         <div class="footer-brand">
+          <div class="brand-logo">
+            <div class="brand-text">
               <h3 class="brand-name">SubWoofer</h3>
               <p class="brand-tagline">Playlist Hub</p>
             </div>
           </div>
           <p class="brand-description">
-            Build your own playlists and share them with your friends. You can like, comment and collaborate on each others playlists, 
-                    Have fun PlayListing!
+            Build your own playlists and share them with your friends. Have fun PlayListing!
           </p>
         </div>
         <div class="footer-links">
@@ -265,16 +266,14 @@ $result = mysqli_query($conn, $sql);
           <ul class="footer-list">
             <li><a href="index.php" class="footer-link">Home</a></li>
             <li><a href="playlists.php" class="footer-link">Discover</a></li>
-            <li><a href="login.php" class="footer-link">Account</a></li>
+            <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">Account</a></li>
             <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">My Playlists</a></li>
           </ul>
         </div>
-        
       </div>
-      
       <div class="footer-bottom">
         <p class="footer-copyright">
-          � 2026 SubWoofer. All rights reserved. | 
+          © 2026 SubWoofer. All rights reserved. |
           <a href="#" class="footer-legal-link">Privacy Policy</a> | 
           <a href="#" class="footer-legal-link">Terms of Service</a>
         </p>

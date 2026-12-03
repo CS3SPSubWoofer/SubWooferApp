@@ -64,8 +64,36 @@ $username = $_SESSION['username'];
                     Here you can add songs and playlists!
                 </p>
             </div>
+        </div>
+    </div>
 
-            
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="brand-logo">
+                        <div class="brand-text">
+                            <h3 class="brand-name">SubWoofer</h3>
+                            <p class="brand-tagline">Playlist Hub</p>
+                        </div>
+                    </div>
+                    <p class="brand-description">Build your own playlists and share them with your friends. Have fun PlayListing!</p>
+                </div>
+                <div class="footer-links">
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <ul class="footer-list">
+                        <li><a href="index.php" class="footer-link">Home</a></li>
+                        <li><a href="playlists.php" class="footer-link">Discover</a></li>
+                        <li><a href="user_dashboard.php" class="footer-link">My Account</a></li>
+                        <li><a href="php_functions/add_playlist.php" class="footer-link">Create Playlist</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copyright">© 2026 SubWoofer. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

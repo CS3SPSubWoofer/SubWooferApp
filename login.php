@@ -21,6 +21,7 @@ if (isset($_SESSION['username'])) {
     <title>Login | SubWoofer</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="login.css">
+    <link rel="stylesheet" href="style.css">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         .logo-img {
@@ -80,11 +81,11 @@ if (isset($_SESSION['username'])) {
                 <?php if ($logged_in): ?>
                 <div class="flex items-center space-x-2">
                     <form method="POST" action="php_functions/logout.php">
-                        <button type="submit" class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 text-sm">Log out</button>
+                        <button type="submit" class="logout-btn">Log out</button>
                     </form>
                     
                     <form method="POST" action="admin_dash.php">
-                        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 text-sm">Admin Dash</button>
+                        <button type="submit" class="btn-edit">Admin Dash</button>
                     </form>
                 </div>
                 <?php endif; ?>
@@ -127,39 +128,34 @@ if (isset($_SESSION['username'])) {
     </section>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 text-gray-300 py-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid md:grid-cols-3 gap-8">
-                <!-- Footer -->
-                <div>
-                <div class="flex items-center space-x-3 mb-4">
-                    <div>
-                    <h3 class="text-lg font-bold text-white">SubWoofer</h3>
-                    <p class="text-sm text-gray-400">Playlist Hub</p>
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <div class="brand-logo">
+                        <div class="brand-text">
+                            <h3 class="brand-name">SubWoofer</h3>
+                            <p class="brand-tagline">Playlist Hub</p>
+                        </div>
                     </div>
+                    <p class="brand-description">Build your own playlists and share them with your friends. Have fun PlayListing!</p>
                 </div>
-                <p class="text-gray-400 text-sm mb-4">
-                    Build your own playlists and share them with your friends. You can like, comment and collaborate on each others playlists, 
-                    Have fun PlayListing!
-                </p>
-                </div>
-
-                <!-- Quick Links -->
-                <div>
-                <h4 class="text-white font-semibold mb-3">Quick Links</h4>
-                <ul class="space-y-2 text-sm">
-                    <li><a href="index.php" class="footer-link">Home</a></li>
-            <li><a href="playlists.php" class="footer-link">Discover</a></li>
-            <li><a href="login.php" class="footer-link">Account</a></li>
-            <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">My Playlists</a></li>
-                </ul>
+                <div class="footer-links">
+                    <h4 class="footer-heading">Quick Links</h4>
+                    <ul class="footer-list">
+                        <li><a href="index.php" class="footer-link">Home</a></li>
+                        <li><a href="playlists.php" class="footer-link">Discover</a></li>
+                        <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">Account</a></li>
+                        <li><a href="<?= isset($_SESSION['uid']) ? 'user_dashboard.php' : 'login.php' ?>" class="footer-link">My Playlists</a></li>
+                    </ul>
                 </div>
             </div>
-
-            <div class="border-t border-gray-700 mt-8 pt-4 text-center text-sm text-gray-400">
-                © 2026 SubWoofer. All rights reserved.
-                <a href="#" class="hover:text-white ml-2">Privacy Policy</a> |
-                <a href="#" class="hover:text-white ml-2">Terms of Service</a>
+            <div class="footer-bottom">
+                <p class="footer-copyright">
+                    © 2026 SubWoofer. All rights reserved.
+                    <a href="#" class="footer-legal-link">Privacy Policy</a> |
+                    <a href="#" class="footer-legal-link">Terms of Service</a>
+                </p>
             </div>
         </div>
     </footer>
