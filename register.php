@@ -4,8 +4,8 @@ session_start();
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
-$logged_in = false;
-$username = "";
+$logged_in = isset($_SESSION['uid']);
+$username = $_SESSION['username'] ?? "";
 $success_message = "";
 
 
@@ -132,9 +132,14 @@ if (isset($_SESSION['username'])) {
                     <form method="POST" action="php_functions/logout.php">
                         <button type="submit" class="logout-btn">Log out</button>
                     </form>
-                    <form method="POST" action="admin_dash.php">
-                        <button type="submit" class="btn-edit">Admin Dash</button>
+                    <form method="POST" action="user_dashboard.php">
+                        <button type="submit" class="btn-edit">Profile</button>
                     </form>
+                    <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
+                    <form method="POST" action="admin_dash.php">
+                        <button type="submit" class="btn-edit">Admin Dashboard</button>
+                    </form>
+                    <?php endif; ?>
                 </div>
                 <?php endif; ?>
             </div>

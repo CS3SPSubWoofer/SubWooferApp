@@ -54,11 +54,19 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
             <h2>User Profile</h2>
             <ul> 
                 <li> 
-                    <a href="/admin_dash.php">
+                    <a href="/user_dashboard.php">
                         <i class="fas fa-tachometer-alt"></i>
-                        <span>Dashboard</span>
+                        <span>My Dashboard</span>
                     </a>
                 </li>
+                <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
+                <li>
+                    <a href="/admin_dash.php">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Admin Dashboard</span>
+                    </a>
+                </li>
+                <?php endif; ?>
                 <li> 
                     <a href="add_playlist.php" class="active">
                         <i class="fas fa-plus-circle"></i>
@@ -83,7 +91,7 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
                     <span style="color: #4b5563; font-weight: 500;">
                         Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>
                     </span>
-                    <a href="/admin_dash.php" class="btn-edit" style="padding: 0.5rem 1rem;">
+                    <a href="/user_dashboard.php" class="btn-edit" style="padding: 0.5rem 1rem;">
                         <i class="fas fa-arrow-left"></i>
                         Back to Dashboard
                     </a>
@@ -98,7 +106,7 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
             <div class="admin-form-container">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                     <h2 class="section-title">Add New Song to a Playlist</h2>
-                    <a href="/admin_dash.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
+                    <a href="/user_dashboard.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
                         <i class="fas fa-tachometer-alt"></i>
                         View Dashboard
                     </a>
@@ -116,7 +124,7 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
                         The song has been added.
                     </p>
                     <div style="margin-top: 1rem;">
-                        <a href="/admin_dash.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
+                        <a href="/user_dashboard.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
                             <i class="fas fa-tachometer-alt"></i>
                             Go to Dashboard
                         </a>
@@ -156,7 +164,7 @@ $playlists_result = mysqli_query($conn, $playlists_sql);
                             <i class="fas fa-save"></i>
                             Add Song
                         </button>
-                        <a href="/admin_dash.php" class="btn-edit" style="padding: 1rem 2rem; text-decoration: none;">
+                        <a href="/user_dashboard.php" class="btn-edit" style="padding: 1rem 2rem; text-decoration: none;">
                             <i class="fas fa-times"></i>
                             Cancel
                         </a>

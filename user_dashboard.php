@@ -32,7 +32,7 @@ if (!$user) {
 }
 
 $playlistQuery = "
-    SELECT listid, uid, listname, songamount
+    SELECT listid, uid, listname, songamount, description, img
     FROM playlist
     WHERE uid = ?
     ORDER BY listid DESC
@@ -169,9 +169,9 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
                 <li><a href="index.php"><i class="fas fa-home"></i><span>Home</span></a></li>
                 <li><a href="php_functions/add_playlist.php"><i class="fas fa-list"></i><span>Create Playlist</span></a></li>
                 <li><a href="playlists.php"><i class="fas fa-compass"></i><span>Discover Playlists</span></a></li>
-                <!-- <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
+                <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
                     <li><a href="admin_dash.php"><i class="fas fa-user-shield"></i><span>Admin Dashboard</span></a></li>
-                <?php endif; ?> -->
+                <?php endif; ?>
             </ul>
         </aside>
 
@@ -242,7 +242,7 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
                                     <h3 class="section-title" style="margin-bottom:.5rem;"><?= h($playlist['listname']) ?></h3>
                                     <p class="playlist-description"><?= h($playlist['description']) ?></p>
                                     <p style="margin:.75rem 0;color:#6ee7b7;font-weight:600;">
-                                        <?= $playlist['song_count'] ?> <?= $playlist['song_count'] === 1 ? 'song' : 'songs' ?>
+                                        <?= $playlist['songamount'] ?> <?= $playlist['songamount'] === 1 ? 'song' : 'songs' ?>
                                     </p>
                                     <div class="dashboard-actions">
                                         <a href="productDetails.php?id=<?= (int)$playlist['listid'] ?>" class="btn-edit">View playlist</a>

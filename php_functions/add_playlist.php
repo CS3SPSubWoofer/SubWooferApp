@@ -138,11 +138,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
             <h2>User Profile</h2>
             <ul> 
                 <li> 
-                    <a href="/admin_dash.php">
+                    <a href="/user_dashboard.php">
                         <i class="fas fa-tachometer-alt"></i>
-                        <span>Dashboard</span>
+                        <span>My Dashboard</span>
                     </a>
                 </li>
+                <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
+                <li>
+                    <a href="/admin_dash.php">
+                        <i class="fas fa-user-shield"></i>
+                        <span>Admin Dashboard</span>
+                    </a>
+                </li>
+                <?php endif; ?>
                 <li>
                     <a href="/index.php">
                         <i class="fas fa-home"></i>
@@ -173,7 +181,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
                     <span style="color: #d1d5db; font-weight: 500;">
                         Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>
                     </span>
-                    <a href="/admin_dash.php" class="btn-edit" style="padding: 0.5rem 1rem;">
+                    <a href="/user_dashboard.php" class="btn-edit" style="padding: 0.5rem 1rem;">
                         <i class="fas fa-arrow-left"></i>
                         Back to Dashboard
                     </a>
@@ -188,7 +196,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
             <div class="admin-form-container">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                     <h2 class="section-title">Create a Playlist</h2>
-                    <a href="/admin_dash.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
+                    <a href="/user_dashboard.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
                         <i class="fas fa-tachometer-alt"></i>
                         View Dashboard
                     </a>
@@ -206,7 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
                         Your playlist has been added and is available to discover.
                     </p>
                     <div style="margin-top: 1rem;">
-                        <a href="/admin_dash.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
+                        <a href="/user_dashboard.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
                             <i class="fas fa-tachometer-alt"></i>
                             Go to Dashboard
                         </a>
@@ -239,7 +247,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
                             <i class="fas fa-save"></i>
                             Add Playlist
                         </button>
-                        <a href="/admin_dash.php" class="btn-edit" style="padding: 1rem 2rem; text-decoration: none;">
+                        <a href="/user_dashboard.php" class="btn-edit" style="padding: 1rem 2rem; text-decoration: none;">
                             <i class="fas fa-times"></i>
                             Cancel
                         </a>

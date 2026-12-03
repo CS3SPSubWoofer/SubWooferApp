@@ -67,11 +67,11 @@ if (isset($_SESSION['username'])) {
               <button type="submit" class="logout-btn">Log out</button>
             </form>
             <form method="POST" action="user_dashboard.php">
-            <button type="submit" class="btn-edit">Profile</button>
-          </form>
+              <button type="submit" class="btn-edit">Profile</button>
+            </form>
             <?php if (!empty($_SESSION['is_admin']) && $_SESSION['is_admin'] == 1): ?>
             <form method="POST" action="admin_dash.php">
-              <button type="submit" class="btn-edit">Profile</button>
+              <button type="submit" class="btn-edit">Admin Dashboard</button>
             </form>
             <?php endif; ?>
         <?php endif; ?>

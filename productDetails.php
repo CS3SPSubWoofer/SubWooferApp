@@ -130,9 +130,14 @@ if (isset($_GET['id'])) {
             <form method="POST" action="php_functions/logout.php">
               <button type="submit" class="logout-btn">Log out</button>
             </form>
-            <form method="POST" action="admin_dash.php">
+            <form method="POST" action="user_dashboard.php">
               <button type="submit" class="btn-edit">User Profile</button>
             </form>
+            <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
+              <form method="POST" action="admin_dash.php">
+                <button type="submit" class="btn-edit">Admin Dashboard</button>
+              </form>
+            <?php endif; ?>
           </div>
         <?php endif; ?>
       </div>
@@ -144,10 +149,16 @@ if (isset($_GET['id'])) {
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
                     <h2 class="section-title">All Songs</h2>
                     <div style="display: flex; gap: 1rem;">
-                        <a href="/admin_dash.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
+                        <a href="/user_dashboard.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
                             <i class="fas fa-tachometer-alt"></i>
                             User Profile
                         </a>
+                        <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
+                        <a href="/admin_dash.php" class="btn-edit" style="padding: 0.75rem 1.5rem;">
+                            <i class="fas fa-user-shield"></i>
+                            Admin Dashboard
+                        </a>
+                        <?php endif; ?>
                         <a href="php_functions/add_song.php" class="btn-submit" style="padding: 0.75rem 1.5rem;">
                             <i class="fas fa-plus"></i>
                             Add New Songs
