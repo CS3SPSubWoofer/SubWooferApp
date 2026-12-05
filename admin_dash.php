@@ -4,7 +4,7 @@ require_once 'php_functions/dbh.php';
 
 // Restrict access to admins only
 if (!isset($_SESSION['uid']) || $_SESSION['is_admin'] != 1) {
-    header('Location: login.php');
+    header('Location: index.php');
     exit();
 }
 
@@ -36,11 +36,11 @@ $username = $_SESSION['username'];
     <div class="admin-wrapper">
         <!-- Sidebar -->
         <div class="admin-sidebar">
-            <h2>User Profile</h2>
+            <h2>Admin Profile</h2>
             <ul>
                 <li><a href="admin_dash.php" class="active"><i class="fas fa-tachometer-alt"></i> <span>Dashboard</span></a></li>
-                <li><a href="php_functions/add_playlist.php"><i class="fas fa-plus-circle"></i> <span>Add Playlist</span></a></li>
-                <li><a href="php_functions/add_song.php"><i class="fas fa-plus-circle"></i> <span>Add Songs</span></a></li>
+                <li><a href="php_functions/view_playlist.php"><i class="fas fa-plus-circle"></i> <span>View All PlayLists</span></a></li>
+                <li><a href="php_functions/admin_users.php"><i class="fas fa-plus-circle"></i> <span>View All Users</span></a></li>
             </ul>
         </div>
 
@@ -64,7 +64,7 @@ $username = $_SESSION['username'];
             <div class="welcome-message">
                 <h2 class="welcome-title">Welcome Back, <?php echo htmlspecialchars($username) ?>👋</h2>
                 <p class="welcome-text">
-                    Here you can add songs and playlists!
+                    Here you can View every song and playlist!
                 </p>
             </div>
         </div>
