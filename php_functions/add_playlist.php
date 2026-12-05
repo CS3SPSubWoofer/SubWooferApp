@@ -10,6 +10,11 @@ if (!isset($_SESSION['uid'])) {
     exit;
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+
 $userId = (int)$_SESSION['uid'];
 $playlistAdded = isset($_GET['added']) && $_GET['added'] === '1';
 
@@ -18,6 +23,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
     $playlistDescription = trim($_POST['description'] ?? '');
     $imageFilename = '';
     $uploadedPath = '';
+    $submittedToken = $_POST['csrf_token'] ?? '';
+
+    if (!is_string($submittedToken) || !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+        die('Invalid or expired form submission. Please refresh the page and try again.');
+    }
+    if ($playlistName === '') {
+        die('Please enter a playlist name.');
+    }
 
     $stmt = mysqli_prepare(
         $conn,
@@ -201,6 +214,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
                 <?php endif; ?>
                 
                 <form action="" method="POST" enctype="multipart/form-data" class="admin-form">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                     <div class="form-group">
                         <label for="name">PlayList Name *</label>
                         <input type="text" id="listname" name="listname" class="form-control" required>

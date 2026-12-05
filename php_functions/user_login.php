@@ -5,11 +5,20 @@ error_reporting(E_ALL);
 
 require_once 'dbh.php';
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 // 2. Check if form submitted
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $email = $_POST['email'] ?? '';
     $username = $_POST['username'];
     $password = $_POST['password'] ?? '';
+    $submittedToken = $_POST['csrf_token'] ?? '';
+
+    if (!is_string($submittedToken) || !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+        die('Invalid or expired form submission. Please refresh the page and try again.');
+    }
 
     // 3. Fetch user from DB
     $sql = "SELECT * FROM users WHERE email = '$email' LIMIT 1";

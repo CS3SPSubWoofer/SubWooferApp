@@ -8,6 +8,10 @@ if (!isset($_SESSION['uid'])) {
     exit;
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 $userId = (int)$_SESSION['uid'];
 $selectedListId = filter_var($_GET['id'] ?? 0, FILTER_VALIDATE_INT);
 $selectedListId = $selectedListId !== false && $selectedListId > 0 ? $selectedListId : 0;
@@ -23,8 +27,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_song'])) {
     $listId = filter_var($_POST['listid'] ?? 0, FILTER_VALIDATE_INT);
     $songName = trim($_POST['songname'] ?? '');
     $songLink = trim($_POST['songlink'] ?? '');
-
-    if ($listId === false || $listId < 1 || $songName === '' || $songLink === '') {
+    $submittedToken = $_POST['csrf_token'] ?? '';
+    
+    if (!is_string($submittedToken) || !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+        $formError = 'Invalid or expired form submission. Please refresh the page and try again.';
+        $selectedListId = $listId !== false && $listId > 0 ? $listId : 0;
+    } elseif ($listId === false || $listId < 1 || $songName === '' || $songLink === '') {
         $formError = 'Choose a playlist and enter both the song name and link.';
         $selectedListId = $listId !== false && $listId > 0 ? $listId : 0;
     } elseif (!isHttpSongUrl($songLink)) {
@@ -251,6 +259,7 @@ if (!$selectedPlaylistExists) {
                 <?php endif; ?>
                 
                 <form action="" method="POST" enctype="multipart/form-data" class="admin-form">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                     
                     <div class="form-group">
                         <label for="listid">Select PlayList</label>

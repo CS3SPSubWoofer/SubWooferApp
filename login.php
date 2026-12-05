@@ -1,6 +1,13 @@
 <?php
 require_once 'php_functions/dbh.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
@@ -11,6 +18,8 @@ if (isset($_SESSION['username'])) {
   $logged_in = true;
   $username = $_SESSION['username'];
 }
+
+
 ?>
 <!--comment-->
 <!DOCTYPE html>
@@ -109,6 +118,7 @@ if (isset($_SESSION['username'])) {
             <div class="login-box">
                 <h3>User Login</h3>
                 <form action="php_functions/user_login.php" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                     <label>Username</label>
                     <input type="username" name="username" required>
 

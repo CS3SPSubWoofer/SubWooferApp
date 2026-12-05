@@ -1,6 +1,8 @@
 <?php
 require_once 'php_functions/dbh.php';
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
@@ -8,6 +10,9 @@ $logged_in = isset($_SESSION['uid']);
 $username = $_SESSION['username'] ?? "";
 $success_message = "";
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 // Handle registration
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -15,6 +20,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email']);
     $password = $_POST['password'];
     $confirm_password = $_POST['confirm_password'];
+    $submittedToken = $_POST['csrf_token'] ?? '';
+
+
+    if (!is_string($submittedToken) || !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+        die('Invalid or expired form submission. Please refresh the page and try again.');
+    }
 
     // Check passwords match
     if ($password !== $confirm_password) {
@@ -161,6 +172,7 @@ if (isset($_SESSION['username'])) {
 
                 <h3>Register</h3>
                 <form action="" method="POST">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                     <label>Username</label>
                     <input type="text" name="username" required>
 

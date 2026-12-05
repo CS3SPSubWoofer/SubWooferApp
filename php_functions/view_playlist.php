@@ -9,13 +9,24 @@ if (!isset($_SESSION['uid']) || $_SESSION['is_admin'] != 1) {
     exit();
 }
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
+
 $sql = "SELECT * from playlist"; 
 $result = mysqli_query($conn, $sql);
 
-if (isset($_GET['delete'])) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_playlist'])) {
+
+    $submittedToken = $_POST['csrf_token'] ?? '';
+
+    if (!hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+        die("Invalid CSRF token.");
+    }
 
 
-    $d_id = $_GET['delete'];
+    $d_id = intval($_POST['delete']);
 
     $delete_songs = "DELETE FROM songs WHERE listid = $d_id";
     mysqli_query($conn, $delete_songs);
@@ -106,6 +117,7 @@ if (isset($_GET['delete'])) {
                 <?php if(mysqli_num_rows($result) > 0): ?>
                 <div class="admin-table-wrapper">
                     <table class="admin-table">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                         <thead>
                             <tr>
                                 <th>Image</th>
