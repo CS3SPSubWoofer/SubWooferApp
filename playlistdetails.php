@@ -70,6 +70,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['comment', 'like
     if ($userId < 1) {
         http_response_code(403);
         $errorMessage = 'Please log in to comment or like a playlist.';
+    } elseif ($isOwner) {
+        http_response_code(403);
+        $errorMessage = 'You cannot like or comment on your own playlist.';
     } elseif (!hash_equals($_SESSION['playlist_action_token'], $submittedToken)) {
         http_response_code(400);
         $errorMessage = 'Your request could not be verified. Refresh the page and try again.';
@@ -704,7 +707,7 @@ $playlistImage = basename((string)$playlist['img']);
                 </p>
                 <div class="detail-actions">
                     <a class="btn-edit" href="playlists.php"><i class="fas fa-arrow-left"></i> Discover playlists</a>
-                    <?php if ($userId > 0): ?>
+                    <?php if ($userId > 0 && !$isOwner): ?>
                         <form class="like-form" method="POST" action="playlistdetails.php?id=<?= (int)$playlistId ?>">
                             <input type="hidden" name="csrf_token" value="<?= h($_SESSION['playlist_action_token']) ?>">
                             <?php if ($userLiked): ?>
@@ -717,6 +720,10 @@ $playlistImage = basename((string)$playlist['img']);
                                 </button>
                             <?php endif; ?>
                         </form>
+                    <?php elseif ($isOwner): ?>
+                        <span class="like-button" aria-disabled="true">
+                            <i class="fas fa-heart" aria-hidden="true"></i> Likes (<?= $likeCount ?>)
+                        </span>
                     <?php else: ?>
                         <a class="like-button" href="login.php">♡ Like (<?= $likeCount ?>)</a>
                     <?php endif; ?>
@@ -773,7 +780,7 @@ $playlistImage = basename((string)$playlist['img']);
 
         <section class="comments-panel" id="comments" aria-labelledby="comments-title">
             <h2 id="comments-title"><i class="fas fa-comments"></i> Comments (<?= count($comments) ?>)</h2>
-            <?php if ($userId > 0): ?>
+            <?php if ($userId > 0 && !$isOwner): ?>
                 <form class="comment-form" method="POST" action="playlistdetails.php?id=<?= (int)$playlistId ?>">
                     <input type="hidden" name="csrf_token" value="<?= h($_SESSION['playlist_action_token']) ?>">
                     <label for="comment-text">Leave a comment</label>
@@ -782,6 +789,8 @@ $playlistImage = basename((string)$playlist['img']);
                         <i class="fas fa-paper-plane"></i> Post comment
                     </button>
                 </form>
+            <?php elseif ($isOwner): ?>
+                <p class="login-to-comment">You can view comments, but cannot comment on your own playlist.</p>
             <?php else: ?>
                 <p class="login-to-comment"><a href="login.php">Log in</a> to leave a comment or like this playlist.</p>
             <?php endif; ?>
