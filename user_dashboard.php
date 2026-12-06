@@ -32,7 +32,8 @@ if (!$user) {
 }
 
 $playlistQuery = "
-    SELECT p.listid, p.uid, p.listname, p.songamount, p.description, p.img,
+    SELECT p.listid, p.uid, p.listname, p.description, p.img,
+           (SELECT COUNT(*) FROM songs s WHERE s.listid = p.listid) AS song_count,
            (SELECT COUNT(*) FROM playlist_likes pl WHERE pl.listid = p.listid) AS like_count,
            (SELECT COUNT(*) FROM playlist_comments pc WHERE pc.listid = p.listid) AS comment_count
     FROM playlist p
@@ -63,10 +64,10 @@ if (!$playlistResult) {
 $playlists = [];
 $songCount = 0;
 while ($playlist = mysqli_fetch_assoc($playlistResult)) {
-    $playlist['songamount'] = (int)$playlist['songamount'];
+    $playlist['song_count'] = (int)$playlist['song_count'];
     $playlist['like_count'] = (int)$playlist['like_count'];
     $playlist['comment_count'] = (int)$playlist['comment_count'];
-    $songCount += $playlist['songamount'];
+    $songCount += $playlist['song_count'];
     $playlists[] = $playlist;
 }
 ?>
@@ -267,7 +268,7 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
                                     <h3 class="section-title" style="margin-bottom:.5rem;"><?= h($playlist['listname']) ?></h3>
                                     <p class="playlist-description"><?= h($playlist['description']) ?></p>
                                     <p style="margin:.75rem 0;color:#6ee7b7;font-weight:600;">
-                                        <?= $playlist['songamount'] ?> <?= $playlist['songamount'] === 1 ? 'song' : 'songs' ?>
+                                        <?= $playlist['song_count'] ?> <?= $playlist['song_count'] === 1 ? 'song' : 'songs' ?>
                                     </p>
                                     <p style="display:flex;flex-wrap:wrap;gap:1rem;margin:.5rem 0 1rem;color:#d1d5db;">
                                         <a class="playlist-metric" href="playlistdetails.php?id=<?= (int)$playlist['listid'] ?>#likes">

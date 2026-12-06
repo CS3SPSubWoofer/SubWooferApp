@@ -39,27 +39,56 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_song'])) {
         $formError = 'Enter a complete URL beginning with http:// or https://.';
         $selectedListId = $listId;
     } else {
-        $insertStmt = mysqli_prepare(
-            $conn,
-            'INSERT INTO songs (songname, songlink, listid)
-             SELECT ?, ?, listid FROM playlist WHERE listid = ? AND uid = ?'
-        );
-        if (!$insertStmt) {
-            error_log('Unable to prepare song insert: ' . mysqli_error($conn));
+        if (!mysqli_begin_transaction($conn)) {
+            error_log('Unable to begin add-song transaction: ' . mysqli_error($conn));
             $formError = 'Unable to add this song right now.';
         } else {
-            mysqli_stmt_bind_param($insertStmt, 'ssii', $songName, $songLink, $listId, $userId);
-            if (!mysqli_stmt_execute($insertStmt)) {
-                error_log('Unable to add song: ' . mysqli_stmt_error($insertStmt));
+            try {
+                $insertStmt = mysqli_prepare(
+                    $conn,
+                    'INSERT INTO songs (songname, songlink, listid)
+                     SELECT ?, ?, listid FROM playlist WHERE listid = ? AND uid = ?'
+                );
+                if (!$insertStmt) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
+                mysqli_stmt_bind_param($insertStmt, 'ssii', $songName, $songLink, $listId, $userId);
+                if (!mysqli_stmt_execute($insertStmt)) {
+                    throw new mysqli_sql_exception(mysqli_stmt_error($insertStmt));
+                }
+
+                if (mysqli_stmt_affected_rows($insertStmt) !== 1) {
+                    mysqli_stmt_close($insertStmt);
+                    mysqli_rollback($conn);
+                    $formError = 'Choose one of your own playlists before adding a song.';
+                } else {
+                    mysqli_stmt_close($insertStmt);
+                    $countStmt = mysqli_prepare(
+                        $conn,
+                        'UPDATE playlist
+                         SET songamount = (SELECT COUNT(*) FROM songs s WHERE s.listid = playlist.listid)
+                         WHERE listid = ? AND uid = ?'
+                    );
+                    if (!$countStmt) {
+                        throw new mysqli_sql_exception(mysqli_error($conn));
+                    }
+                    mysqli_stmt_bind_param($countStmt, 'ii', $listId, $userId);
+                    if (!mysqli_stmt_execute($countStmt)) {
+                        throw new mysqli_sql_exception(mysqli_stmt_error($countStmt));
+                    }
+                    mysqli_stmt_close($countStmt);
+
+                    if (!mysqli_commit($conn)) {
+                        throw new mysqli_sql_exception(mysqli_error($conn));
+                    }
+                    header('Location: add_song.php?id=' . $listId . '&added=1');
+                    exit;
+                }
+            } catch (mysqli_sql_exception $exception) {
+                mysqli_rollback($conn);
+                error_log('Unable to add song or update playlist song count: ' . $exception->getMessage());
                 $formError = 'Unable to add this song right now.';
-            } elseif (mysqli_stmt_affected_rows($insertStmt) !== 1) {
-                $formError = 'Choose one of your own playlists before adding a song.';
-            } else {
-                mysqli_stmt_close($insertStmt);
-                header('Location: add_song.php?id=' . $listId . '&added=1');
-                exit;
             }
-            mysqli_stmt_close($insertStmt);
         }
         $selectedListId = $listId;
     }
