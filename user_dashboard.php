@@ -32,10 +32,12 @@ if (!$user) {
 }
 
 $playlistQuery = "
-    SELECT listid, uid, listname, songamount, description, img
-    FROM playlist
-    WHERE uid = ?
-    ORDER BY listid DESC
+    SELECT p.listid, p.uid, p.listname, p.songamount, p.description, p.img,
+           (SELECT COUNT(*) FROM playlist_likes pl WHERE pl.listid = p.listid) AS like_count,
+           (SELECT COUNT(*) FROM playlist_comments pc WHERE pc.listid = p.listid) AS comment_count
+    FROM playlist p
+    WHERE p.uid = ?
+    ORDER BY p.listid DESC
 ";
 
 $playlistStmt = mysqli_prepare($conn, $playlistQuery);
@@ -47,8 +49,10 @@ if (!$playlistStmt) {
 
 mysqli_stmt_bind_param($playlistStmt, "i", $userUid);
 
-// Execute query
-mysqli_stmt_execute($playlistStmt);
+if (!mysqli_stmt_execute($playlistStmt)) {
+    error_log('Unable to execute user playlists query: ' . mysqli_stmt_error($playlistStmt));
+    die('Unable to load your playlists.');
+}
 
 $playlistResult = mysqli_stmt_get_result($playlistStmt);
 
@@ -60,6 +64,8 @@ $playlists = [];
 $songCount = 0;
 while ($playlist = mysqli_fetch_assoc($playlistResult)) {
     $playlist['songamount'] = (int)$playlist['songamount'];
+    $playlist['like_count'] = (int)$playlist['like_count'];
+    $playlist['comment_count'] = (int)$playlist['comment_count'];
     $songCount += $playlist['songamount'];
     $playlists[] = $playlist;
 }
@@ -253,6 +259,14 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
                                     <p class="playlist-description"><?= h($playlist['description']) ?></p>
                                     <p style="margin:.75rem 0;color:#6ee7b7;font-weight:600;">
                                         <?= $playlist['songamount'] ?> <?= $playlist['songamount'] === 1 ? 'song' : 'songs' ?>
+                                    </p>
+                                    <p style="display:flex;flex-wrap:wrap;gap:1rem;margin:.5rem 0 1rem;color:#d1d5db;">
+                                        <span><i class="far fa-heart" aria-hidden="true"></i>
+                                            <?= $playlist['like_count'] ?> <?= $playlist['like_count'] === 1 ? 'like' : 'likes' ?>
+                                        </span>
+                                        <span><i class="far fa-comment" aria-hidden="true"></i>
+                                            <?= $playlist['comment_count'] ?> <?= $playlist['comment_count'] === 1 ? 'comment' : 'comments' ?>
+                                        </span>
                                     </p>
                                     <div class="dashboard-actions">
                                         <a href="playlistdetails.php?id=<?= (int)$playlist['listid'] ?>" class="btn-edit">View playlist</a>
