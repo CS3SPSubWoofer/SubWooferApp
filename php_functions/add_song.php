@@ -2,6 +2,7 @@
 session_start();
 require_once 'dbh.php';
 require_once 'song_link_helpers.php';
+require_once 'notification_helpers.php';
 
 if (!isset($_SESSION['uid'])) {
     header('Location: ../login.php');
@@ -238,6 +239,7 @@ if (!$selectedPlaylistExists) {
                     <p style="margin:.25rem 0 0;color:#d1d5db;font-size:.8rem;">Your Favourite Playlist Hub</p>
                 </div>
                 <div style="display: flex; gap: 1rem; align-items: center;">
+                    <?= renderNotificationBell($conn, $userId) ?>
                     <span style="color: #d1d5db; font-weight: 500;">
                         Welcome, <?= h($_SESSION['username'] ?? 'User') ?>
                     </span>

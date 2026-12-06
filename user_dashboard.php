@@ -7,6 +7,7 @@ if (!isset($_SESSION['uid'])) {
 }
 
 require_once 'php_functions/dbh.php';
+require_once 'php_functions/notification_helpers.php';
 
 if (!$conn) {
     die('Unable to connect to the database.');
@@ -199,6 +200,7 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
                 </div>
                 <div class="dashboard-actions">
                     <span style="color:#d1d5db;font-weight:500;">Welcome, <?= h($user['username']) ?></span>
+                    <?= renderNotificationBell($conn, $userUid) ?>
                     <a href="index.php" class="btn-edit">Home</a>
                     <form method="POST" action="php_functions/logout.php">
                         <button type="submit" class="logout-btn">Log out</button>

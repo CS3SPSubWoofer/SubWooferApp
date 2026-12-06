@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'php_functions/dbh.php';
+require_once 'php_functions/notification_helpers.php';
 
 // Restrict access to admins only
 if (!isset($_SESSION['uid']) || $_SESSION['is_admin'] != 1) {
@@ -52,6 +53,7 @@ $username = $_SESSION['username'];
                     <p style="margin:.25rem 0 0;color:#6b7280;font-size:.8rem;">Your Favourite Playlist Hub</p>
                 </div>
                 <div style="display: flex; gap: 1rem; align-items: center;">
+                    <?= renderNotificationBell($conn, (int)$_SESSION['uid']) ?>
                     <span style="color: #4b5563; font-weight: 500;">
                         Welcome, <?php echo htmlspecialchars($username); ?>
                     </span>

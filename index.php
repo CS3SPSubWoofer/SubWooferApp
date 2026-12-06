@@ -1,5 +1,7 @@
 <?php
 session_start();
+require_once 'php_functions/dbh.php';
+require_once 'php_functions/notification_helpers.php';
 ini_set('display_errors', 1);
 error_reporting(E_ALL);
 
@@ -63,6 +65,7 @@ if (isset($_SESSION['username'])) {
         
         <?php if ($logged_in): ?>
           <div class="flex items-center space-x-2 ml-4">
+            <?= isset($_SESSION['uid']) ? renderNotificationBell($conn, (int)$_SESSION['uid']) : '' ?>
             <form method="POST" action="php_functions/logout.php">
               <button type="submit" class="logout-btn">Log out</button>
             </form>

@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once 'dbh.php';
+require_once 'notification_helpers.php';
 
 //restrict access to admins only
 if (!isset($_SESSION['username'])) {
@@ -50,7 +51,10 @@ $users = mysqli_query($conn, "SELECT uid, username, email FROM users ORDER BY ui
         <div class="admin-main">
             <div class="admin-header">
                 <h1>User Management</h1>
-                <a href="/index.php" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Exit Profile</a>
+                <div style="display:flex;align-items:center;gap:1rem;">
+                    <?= isset($_SESSION['uid']) ? renderNotificationBell($conn, (int)$_SESSION['uid']) : '' ?>
+                    <a href="/index.php" class="logout-btn"><i class="fas fa-sign-out-alt"></i> Exit Profile</a>
+                </div>
             </div>
 
             <div class="admin-table-container">

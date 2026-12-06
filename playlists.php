@@ -12,6 +12,7 @@ if (isset($_SESSION['username'])) {
 }
 
 require_once 'php_functions/dbh.php';
+require_once 'php_functions/notification_helpers.php';
 
 $search = "";
 
@@ -192,6 +193,7 @@ $hasResults = mysqli_num_rows($result) > 0;
           </button> -->
           
           <?php if ($logged_in): ?>
+            <?= isset($_SESSION['uid']) ? renderNotificationBell($conn, (int)$_SESSION['uid']) : '' ?>
             <span class="text-white font-semibold"><?php echo htmlspecialchars($username) ?>!</span>
           <?php else: ?>
             <a href="login.php" class="action-btn">

@@ -2,6 +2,7 @@
 session_start();
 
 require_once 'dbh.php';
+require_once 'notification_helpers.php';
 
 //restrict access to admins only
 if (!isset($_SESSION['uid']) || $_SESSION['is_admin'] != 1) {
@@ -92,6 +93,7 @@ $result = mysqli_query($conn, $sql);
             <div class="admin-header">
                 <h1>Playlist Management</h1>
                 <div style="display: flex; gap: 1rem; align-items: center;">
+                    <?= isset($_SESSION['uid']) ? renderNotificationBell($conn, (int)$_SESSION['uid']) : '' ?>
                     <span style="color: #4b5563; font-weight: 500;">
                         Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>
                     </span>

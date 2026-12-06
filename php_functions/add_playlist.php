@@ -4,6 +4,7 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 session_start();
 require_once 'dbh.php';
+require_once 'notification_helpers.php';
 
 if (!isset($_SESSION['uid'])) {
     header('Location: ../login.php');
@@ -169,6 +170,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
                     <p style="margin:.25rem 0 0;color:#d1d5db;font-size:.8rem;">Your Favourite Playlist Hub</p>
                 </div>
                 <div style="display: flex; gap: 1rem; align-items: center;">
+                    <?= renderNotificationBell($conn, $userId) ?>
                     <span style="color: #d1d5db; font-weight: 500;">
                         Welcome, <?php echo isset($_SESSION['username']) ? htmlspecialchars($_SESSION['username']) : 'Admin'; ?>
                     </span>

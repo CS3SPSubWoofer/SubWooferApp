@@ -2,6 +2,7 @@
 session_start();
 require_once 'php_functions/dbh.php';
 require_once 'php_functions/song_link_helpers.php';
+require_once 'php_functions/notification_helpers.php';
 
 if (!$conn) {
     die('Unable to connect to the database.');
@@ -62,7 +63,7 @@ $errorMessage = '';
 $successMessage = '';
 $action = isset($_POST['action']) && is_string($_POST['action']) ? $_POST['action'] : '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['comment', 'like', 'unlike'], true)) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['comment', 'like', 'unlike', 'share'], true)) {
     $submittedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])
         ? $_POST['csrf_token']
         : '';
@@ -70,7 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['comment', 'like
     if ($userId < 1) {
         http_response_code(403);
         $errorMessage = 'Please log in to comment or like a playlist.';
-    } elseif ($isOwner) {
+    } elseif ($isOwner && $action !== 'share') {
         http_response_code(403);
         $errorMessage = 'You cannot like or comment on your own playlist.';
     } elseif (!hash_equals($_SESSION['playlist_action_token'], $submittedToken)) {
@@ -87,6 +88,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['comment', 'like
             $errorMessage = 'Comments must be 2,000 characters or fewer.';
         } else {
             try {
+                if (!mysqli_begin_transaction($conn)) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
                 $commentStmt = mysqli_prepare(
                     $conn,
                     'INSERT INTO playlist_comments (listid, uid, comment_text)
@@ -96,18 +100,65 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['comment', 'like
                     throw new mysqli_sql_exception(mysqli_error($conn));
                 }
                 mysqli_stmt_bind_param($commentStmt, 'iis', $playlistId, $userId, $commentText);
-                mysqli_stmt_execute($commentStmt);
+                if (!mysqli_stmt_execute($commentStmt)) {
+                    throw new mysqli_sql_exception(mysqli_stmt_error($commentStmt));
+                }
                 mysqli_stmt_close($commentStmt);
+                createUserNotification($conn, (int)$playlist['uid'], $userId, $playlistId, 'comment');
+                if (!mysqli_commit($conn)) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
                 header('Location: playlistdetails.php?id=' . $playlistId . '&comment=added');
                 exit;
             } catch (mysqli_sql_exception $exception) {
+                mysqli_rollback($conn);
                 error_log('Unable to add playlist comment: ' . $exception->getMessage());
                 $errorMessage = 'Unable to add your comment right now.';
+            }
+        }
+    } elseif ($action === 'share') {
+        $recipientUsername = isset($_POST['recipient_username']) && is_string($_POST['recipient_username'])
+            ? trim($_POST['recipient_username'])
+            : '';
+        if ($recipientUsername === '') {
+            $errorMessage = 'Enter the username of the person you want to share with.';
+        } else {
+            try {
+                $recipientStmt = mysqli_prepare($conn, 'SELECT uid FROM users WHERE username = ? LIMIT 1');
+                if (!$recipientStmt) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
+                mysqli_stmt_bind_param($recipientStmt, 's', $recipientUsername);
+                if (!mysqli_stmt_execute($recipientStmt)) {
+                    throw new mysqli_sql_exception(mysqli_stmt_error($recipientStmt));
+                }
+                $recipientResult = mysqli_stmt_get_result($recipientStmt);
+                if (!$recipientResult) {
+                    throw new mysqli_sql_exception(mysqli_stmt_error($recipientStmt));
+                }
+                $recipient = mysqli_fetch_assoc($recipientResult);
+                mysqli_stmt_close($recipientStmt);
+
+                if (!$recipient) {
+                    $errorMessage = 'No user was found with that username.';
+                } elseif ((int)$recipient['uid'] === $userId) {
+                    $errorMessage = 'You cannot share a playlist with yourself.';
+                } else {
+                    createUserNotification($conn, (int)$recipient['uid'], $userId, $playlistId, 'share');
+                    header('Location: playlistdetails.php?id=' . $playlistId . '&shared=1');
+                    exit;
+                }
+            } catch (mysqli_sql_exception $exception) {
+                error_log('Unable to share playlist: ' . $exception->getMessage());
+                $errorMessage = 'Unable to share this playlist right now.';
             }
         }
     } else {
         try {
             if ($action === 'like') {
+                if (!mysqli_begin_transaction($conn)) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
                 $likeStmt = mysqli_prepare(
                     $conn,
                     'INSERT IGNORE INTO playlist_likes (listid, uid) VALUES (?, ?)'
@@ -116,8 +167,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['comment', 'like
                     throw new mysqli_sql_exception(mysqli_error($conn));
                 }
                 mysqli_stmt_bind_param($likeStmt, 'ii', $playlistId, $userId);
-                mysqli_stmt_execute($likeStmt);
+                if (!mysqli_stmt_execute($likeStmt)) {
+                    throw new mysqli_sql_exception(mysqli_stmt_error($likeStmt));
+                }
+                $newLike = mysqli_stmt_affected_rows($likeStmt) === 1;
                 mysqli_stmt_close($likeStmt);
+                if ($newLike) {
+                    createUserNotification($conn, (int)$playlist['uid'], $userId, $playlistId, 'like');
+                }
+                if (!mysqli_commit($conn)) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
                 header('Location: playlistdetails.php?id=' . $playlistId . '&liked=1');
             } else {
                 $unlikeStmt = mysqli_prepare(
@@ -128,12 +188,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['comment', 'like
                     throw new mysqli_sql_exception(mysqli_error($conn));
                 }
                 mysqli_stmt_bind_param($unlikeStmt, 'ii', $playlistId, $userId);
-                mysqli_stmt_execute($unlikeStmt);
+                if (!mysqli_stmt_execute($unlikeStmt)) {
+                    throw new mysqli_sql_exception(mysqli_stmt_error($unlikeStmt));
+                }
                 mysqli_stmt_close($unlikeStmt);
                 header('Location: playlistdetails.php?id=' . $playlistId . '&liked=0');
             }
             exit;
         } catch (mysqli_sql_exception $exception) {
+            mysqli_rollback($conn);
             error_log('Unable to update playlist like: ' . $exception->getMessage());
             $errorMessage = 'Unable to update your like right now.';
         }
@@ -303,6 +366,8 @@ if (isset($_GET['comment']) && $_GET['comment'] === 'added') {
     $successMessage = 'You liked this playlist.';
 } elseif (isset($_GET['liked']) && $_GET['liked'] === '0') {
     $successMessage = 'Your like was removed.';
+} elseif (isset($_GET['shared']) && $_GET['shared'] === '1') {
+    $successMessage = 'Playlist shared. The user will find it in their notifications.';
 }
 $playlistImage = basename((string)$playlist['img']);
 ?>
@@ -421,6 +486,40 @@ $playlistImage = basename((string)$playlist['img']);
         }
         .detail-actions {
             margin-top: 1.5rem;
+        }
+        .share-form {
+            display: grid;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .share-form label {
+            color: #d1d5db;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+        .share-form-controls {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        .share-form input {
+            flex: 1 1 12rem;
+            min-width: 0;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            border-radius: 0.5rem;
+            background: #0f172a;
+            color: #f9fafb;
+        }
+        .share-form input:focus {
+            outline: none;
+            border-color: #10b981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.2);
+        }
+        .share-hint {
+            margin: 0;
+            color: #9ca3af;
+            font-size: 0.8rem;
         }
         .delete-button {
             display: inline-flex;
@@ -668,6 +767,7 @@ $playlistImage = basename((string)$playlist['img']);
             </nav>
             <div class="detail-account">
                 <?php if ($userId): ?>
+                    <?= renderNotificationBell($conn, $userId) ?>
                     <a href="user_dashboard.php"><?= h($_SESSION['username'] ?? 'My Account') ?></a>
                     <form method="POST" action="php_functions/logout.php">
                         <button type="submit" class="logout-btn">Log out</button>
@@ -737,6 +837,23 @@ $playlistImage = basename((string)$playlist['img']);
                         </form>
                     <?php endif; ?>
                 </div>
+                <?php if ($userId > 0): ?>
+                    <form class="share-form" method="POST" action="playlistdetails.php?id=<?= (int)$playlistId ?>">
+                        <input type="hidden" name="csrf_token" value="<?= h($_SESSION['playlist_action_token']) ?>">
+                        <label for="share-recipient">Share this playlist with a username</label>
+                        <div class="share-form-controls">
+                            <input id="share-recipient" name="recipient_username" type="text" maxlength="255" required>
+                            <button class="btn-edit" type="submit" name="action" value="share">
+                                <i class="fas fa-share" aria-hidden="true"></i> Share
+                            </button>
+                        </div>
+                        <p class="share-hint">They will get a notification with a view-only link.</p>
+                    </form>
+                <?php else: ?>
+                    <p class="share-hint" style="margin-top:1.5rem;">
+                        <a href="login.php" style="color:#6ee7b7;">Log in</a> to share this playlist with another user.
+                    </p>
+                <?php endif; ?>
             </div>
         </section>
 
