@@ -139,6 +139,37 @@ ALTER TABLE `playlist`
 --
 ALTER TABLE `songs`
   ADD CONSTRAINT `fk_listid` FOREIGN KEY (`listid`) REFERENCES `playlist` (`listid`);
+
+--
+-- Table structure for table `playlist_comments`
+--
+
+CREATE TABLE `playlist_comments` (
+  `comment_id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+  `listid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL,
+  `comment_text` text NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`comment_id`),
+  KEY `idx_playlist_comments_listid_created` (`listid`,`created_at`),
+  KEY `idx_playlist_comments_uid` (`uid`),
+  CONSTRAINT `fk_playlist_comments_playlist` FOREIGN KEY (`listid`) REFERENCES `playlist` (`listid`) ON DELETE CASCADE,
+  CONSTRAINT `fk_playlist_comments_user` FOREIGN KEY (`uid`) REFERENCES `users` (`uid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Table structure for table `playlist_likes`
+--
+
+CREATE TABLE `playlist_likes` (
+  `listid` int(11) NOT NULL,
+  `uid` int(11) NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`listid`,`uid`),
+  KEY `idx_playlist_likes_uid` (`uid`),
+  CONSTRAINT `fk_playlist_likes_playlist` FOREIGN KEY (`listid`) REFERENCES `playlist` (`listid`) ON DELETE CASCADE,
+  CONSTRAINT `fk_playlist_likes_user` FOREIGN KEY (`uid`) REFERENCES `users` (`uid`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
