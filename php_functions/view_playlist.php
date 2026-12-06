@@ -9,21 +9,18 @@ if (!isset($_SESSION['uid']) || $_SESSION['is_admin'] != 1) {
     exit();
 }
 
-if (empty($_SESSION['csrf_token'])) {
-    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-}
+//if (empty($_SESSION['csrf_token'])) {
+//    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+//}
 
-
-$sql = "SELECT * from playlist"; 
-$result = mysqli_query($conn, $sql);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_playlist'])) {
 
-    $submittedToken = $_POST['csrf_token'] ?? '';
+    //$submittedToken = $_POST['csrf_token'] ?? '';
 
-    if (!hash_equals($_SESSION['csrf_token'], $submittedToken)) {
-        die("Invalid CSRF token.");
-    }
+    //if (!hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+        //die("Invalid CSRF token.");
+    //}
 
 
     $d_id = intval($_POST['delete']);
@@ -39,6 +36,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_playlist'])) {
         exit();
     }
 }
+
+
+$sql = "SELECT * from playlist"; 
+$result = mysqli_query($conn, $sql);
 ?>
 
 <!DOCTYPE html>
@@ -117,14 +118,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_playlist'])) {
                 <?php if(mysqli_num_rows($result) > 0): ?>
                 <div class="admin-table-wrapper">
                     <table class="admin-table">
-                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
                         <thead>
                             <tr>
                                 <th>Image</th>
                                 <th>Name</th>
                                 <th>Song Amount</th>
                                 <th>Description</th>
-                                <th>Owner</th>     
+                                <th>Owner</th>  
+                                <th>List ID</th>   
                                 <th>Action</th>      				
                             </tr>
                         </thead>
@@ -136,14 +137,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_playlist'])) {
                                 <td><?php echo number_format($row['songamount']); ?></td>
                                 <td style="max-width: 300px;"><?php echo htmlspecialchars($row['description']); ?></td>
                                 <td><?php echo number_format($row['uid']); ?></td>
+                                <td><?php echo number_format($row['listid']); ?></td>
                                 <td>
                                     <div class="action-buttons">
-                                    <a href="view_playlist.php?delete=<?php echo $row['listid']; ?>" 
-                                       onclick="return confirm('Are you sure you want to delete this Playlist?')" 
-                                       class="btn-delete">
-                                        <i class="fas fa-trash"></i> Delete
-                                    </a>
-                                </div>
+                                        <form method="POST" action="view_playlist.php" style="display:inline;">
+                                            <input type="hidden" name="delete" value="<?php echo (int)$row['listid']; ?>">
+                                            <!--<input type="hidden" name="csrf_token" value="<//?php echo htmlspecialchars($_SESSION['csrf_token']); ?>"> -->
+                                            <button type="submit" name="delete_playlist" class="btn-delete">
+                                                <i class="fas fa-trash"></i> Delete
+                                            </button>
+                                        </form>
+                                    </div>
                             </td>
                             </tr>
                             <?php endwhile; ?>
