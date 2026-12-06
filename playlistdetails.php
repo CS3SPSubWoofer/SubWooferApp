@@ -226,6 +226,30 @@ if (!$likeCountResult) {
     die('Unable to load playlist likes.');
 }
 $likeCount = (int)mysqli_fetch_assoc($likeCountResult)['like_count'];
+$likersStmt = mysqli_prepare(
+    $conn,
+    'SELECT u.username
+     FROM playlist_likes pl
+     JOIN users u ON u.uid = pl.uid
+     WHERE pl.listid = ?
+     ORDER BY pl.created_at DESC, u.username'
+);
+if (!$likersStmt) {
+    error_log('Unable to prepare playlist likers query: ' . mysqli_error($conn));
+    die('Unable to load who liked this playlist.');
+}
+mysqli_stmt_bind_param($likersStmt, 'i', $playlistId);
+if (!mysqli_stmt_execute($likersStmt)) {
+    error_log('Unable to load playlist likers: ' . mysqli_stmt_error($likersStmt));
+    die('Unable to load who liked this playlist.');
+}
+$likersResult = mysqli_stmt_get_result($likersStmt);
+if (!$likersResult) {
+    error_log('Unable to retrieve playlist likers: ' . mysqli_stmt_error($likersStmt));
+    die('Unable to load who liked this playlist.');
+}
+$likers = mysqli_fetch_all($likersResult, MYSQLI_ASSOC);
+
 $userLiked = false;
 if ($userId > 0) {
     $userLikeStmt = mysqli_prepare($conn, 'SELECT 1 FROM playlist_likes WHERE listid = ? AND uid = ?');
@@ -344,7 +368,7 @@ $playlistImage = basename((string)$playlist['img']);
             margin: 0 auto;
             padding: 3rem 1.5rem 4rem;
         }
-        .playlist-panel, .songs-panel, .comments-panel {
+        .playlist-panel, .songs-panel, .likes-panel, .comments-panel {
             background: #111827;
             border: 1px solid rgba(16, 185, 129, 0.25);
             border-radius: 1rem;
@@ -451,6 +475,41 @@ $playlistImage = basename((string)$playlist['img']);
         .comments-panel {
             margin-top: 2rem;
             padding: 1.5rem;
+        }
+        .likes-panel {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            scroll-margin-top: 1rem;
+        }
+        .likes-panel h2 {
+            margin: 0 0 1rem;
+            color: #fff;
+            font-size: 1.5rem;
+        }
+        .liker-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+        .liker-list li {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            border-radius: 9999px;
+            background: #0f172a;
+            color: #d1d5db;
+        }
+        .liker-list i {
+            color: #6ee7b7;
+        }
+        .empty-likes {
+            margin: 0;
+            color: #d1d5db;
         }
         .comments-panel h2 {
             margin: 0 0 1.25rem;
@@ -699,7 +758,20 @@ $playlistImage = basename((string)$playlist['img']);
             <?php endif; ?>
         </section>
 
-        <section class="comments-panel" aria-labelledby="comments-title">
+        <section class="likes-panel" id="likes" aria-labelledby="likes-title">
+            <h2 id="likes-title"><i class="fas fa-heart"></i> Liked by (<?= $likeCount ?>)</h2>
+            <?php if ($likers): ?>
+                <ul class="liker-list">
+                    <?php foreach ($likers as $liker): ?>
+                        <li><i class="fas fa-heart" aria-hidden="true"></i><?= h($liker['username']) ?></li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p class="empty-likes">No one has liked this playlist yet.</p>
+            <?php endif; ?>
+        </section>
+
+        <section class="comments-panel" id="comments" aria-labelledby="comments-title">
             <h2 id="comments-title"><i class="fas fa-comments"></i> Comments (<?= count($comments) ?>)</h2>
             <?php if ($userId > 0): ?>
                 <form class="comment-form" method="POST" action="playlistdetails.php?id=<?= (int)$playlistId ?>">

@@ -120,6 +120,15 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
             gap: 0.75rem;
             align-items: center;
         }
+        .playlist-metric {
+            color: inherit;
+            text-decoration: none;
+        }
+        .playlist-metric:hover,
+        .playlist-metric:focus-visible {
+            color: #6ee7b7;
+            text-decoration: underline;
+        }
         .dashboard-theme {
             background: linear-gradient(135deg, #0f172a 0%, #022c22 100%);
             color: #f9fafb;
@@ -261,12 +270,14 @@ while ($playlist = mysqli_fetch_assoc($playlistResult)) {
                                         <?= $playlist['songamount'] ?> <?= $playlist['songamount'] === 1 ? 'song' : 'songs' ?>
                                     </p>
                                     <p style="display:flex;flex-wrap:wrap;gap:1rem;margin:.5rem 0 1rem;color:#d1d5db;">
-                                        <span><i class="far fa-heart" aria-hidden="true"></i>
+                                        <a class="playlist-metric" href="playlistdetails.php?id=<?= (int)$playlist['listid'] ?>#likes">
+                                            <i class="far fa-heart" aria-hidden="true"></i>
                                             <?= $playlist['like_count'] ?> <?= $playlist['like_count'] === 1 ? 'like' : 'likes' ?>
-                                        </span>
-                                        <span><i class="far fa-comment" aria-hidden="true"></i>
+                                        </a>
+                                        <a class="playlist-metric" href="playlistdetails.php?id=<?= (int)$playlist['listid'] ?>#comments">
+                                            <i class="far fa-comment" aria-hidden="true"></i>
                                             <?= $playlist['comment_count'] ?> <?= $playlist['comment_count'] === 1 ? 'comment' : 'comments' ?>
-                                        </span>
+                                        </a>
                                     </p>
                                     <div class="dashboard-actions">
                                         <a href="playlistdetails.php?id=<?= (int)$playlist['listid'] ?>" class="btn-edit">View playlist</a>
