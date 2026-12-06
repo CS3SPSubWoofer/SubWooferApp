@@ -125,7 +125,7 @@ if (isset($_SESSION['username'])) {
             </div>
           </div>
           <p class="brand-description">
-            Build your own playlists and share them with your friends. Have fun PlayListing!
+            Build your own playlists and share them with your friends. You can Interact with playlists by commenting and liking. Have fun PlayListing!
           </p>
         </div>
         <div class="footer-links">
