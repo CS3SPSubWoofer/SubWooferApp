@@ -20,9 +20,9 @@ $search = "";
 if (isset($_GET['search']) && is_string($_GET['search']) && !empty(trim($_GET['search']))) {
     $search = trim($_GET['search']);
     $searchParam = "%" . $search . "%";
-    $sql = "SELECT * FROM playlist WHERE listname LIKE ? OR description LIKE ?";
+    $sql = "SELECT * FROM playlist WHERE listname LIKE ?";
     $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "ss", $searchParam, $searchParam);
+    mysqli_stmt_bind_param($stmt, "s", $searchParam);
     mysqli_stmt_execute($stmt);
     $result = mysqli_stmt_get_result($stmt);
 } else {
