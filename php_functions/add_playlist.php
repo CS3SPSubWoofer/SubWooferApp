@@ -152,10 +152,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['add_playlist'])) {
                        <ul>
                 <li><a href="/user_dashboard.php" class="active"><i class="fas fa-tachometer-alt"></i><span>Dashboard</span></a></li>
                 <li><a href="/index.php"><i class="fas fa-home"></i><span>Home</span></a></li>
-                <li><a href="php_functions/add_playlist.php"><i class="fas fa-list"></i><span>Create Playlist</span></a></li>
+                <li><a href="add_playlist.php"><i class="fas fa-list"></i><span>Create Playlist</span></a></li>
                 <li><a href="/playlists.php"><i class="fas fa-compass"></i><span>Discover Playlists</span></a></li>
                 <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>
-                    <li><a href="admin_dash.php"><i class="fas fa-user-shield"></i><span>Admin Dashboard</span></a></li>
+                    <li><a href="/admin_dash.php"><i class="fas fa-user-shield"></i><span>Admin Dashboard</span></a></li>
                 <?php endif; ?>
             </ul>
         </div>

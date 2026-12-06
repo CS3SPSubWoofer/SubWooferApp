@@ -15,15 +15,20 @@ require_once 'php_functions/dbh.php';
 
 $search = "";
 
-$sql = "SELECT * FROM playlist";
 
 // If user typed something in the search bar
 if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     $search = trim($_GET['search']);
-    $sql .= "WHERE listname LIKE '%$search%' OR description LIKE '%$search%'";
+    $searchParam = "%" . $search . "%";
+    $sql = "SELECT * FROM playlist WHERE listname LIKE ? OR description LIKE ?";
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "ss", $searchParam, $searchParam);
+    mysqli_stmt_execute($stmt);
+    $result = mysqli_stmt_get_result($stmt);
+} else {
+  $sql = "SELECT * from playlist";
+  $result = mysqli_query($conn, $sql);
 }
-
-$result = mysqli_query($conn, $sql);
 
 ?>
 
