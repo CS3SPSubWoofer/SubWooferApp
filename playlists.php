@@ -17,7 +17,7 @@ $search = "";
 
 
 // If user typed something in the search bar
-if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
+if (isset($_GET['search']) && is_string($_GET['search']) && !empty(trim($_GET['search']))) {
     $search = trim($_GET['search']);
     $searchParam = "%" . $search . "%";
     $sql = "SELECT * FROM playlist WHERE listname LIKE ? OR description LIKE ?";
@@ -29,6 +29,8 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
   $sql = "SELECT * from playlist";
   $result = mysqli_query($conn, $sql);
 }
+
+$hasResults = mysqli_num_rows($result) > 0;
 
 ?>
 
@@ -145,6 +147,12 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
     .playlist-description {
         color: #d1d5db;
     }
+    .playlist-empty-state {
+        border: 1px solid rgba(16, 185, 129, 0.25);
+        border-radius: 0.75rem;
+        background: #111827;
+        color: #d1d5db;
+    }
     @media (prefers-reduced-motion: reduce) {
         .playlist-card,
         .playlist-search-panel {
@@ -221,6 +229,7 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
               type="text" 
               name="search"
               placeholder="Search Playlists!"
+              value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>"
               class="playlist-search-input w-full p-3 border rounded-md focus:ring-emerald-500 focus:border-emerald-500"
             />
 
@@ -241,8 +250,9 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
       <h2 class="text-2xl font-semibold mb-6 text-white">Playlists</h2>
       <div id="productsGrid" class="grid gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
 
-        <?php while($row = mysqli_fetch_assoc($result)) { ?>
-        <article class="playlist-card rounded-xl shadow p-4">
+        <?php if ($hasResults): ?>
+          <?php while($row = mysqli_fetch_assoc($result)) { ?>
+          <article class="playlist-card rounded-xl shadow p-4">
             <a href="playlistdetails.php?id=<?php echo $row['listid']; ?>" class="block">
                 <?php if (!empty($row['img'])): ?>
                     <img src="playlist_img/<?php echo htmlspecialchars($row['img'], ENT_QUOTES, 'UTF-8'); ?>"
@@ -260,8 +270,26 @@ if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
 
                 
             </a>
-        </article>
-        <?php } ?>
+          </article>
+          <?php } ?>
+        <?php else: ?>
+          <div class="playlist-empty-state col-span-full rounded-xl p-8 text-center" role="status" aria-live="polite">
+            <i class="fas fa-search text-3xl text-emerald-400" aria-hidden="true"></i>
+            <h3 class="mt-4 text-xl font-semibold text-white">
+              <?= $search !== '' ? 'No results found' : 'No playlists available yet' ?>
+            </h3>
+            <p class="mt-2">
+              <?php if ($search !== ''): ?>
+                No playlists matched "<strong><?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?></strong>". Try a different name or description.
+              <?php else: ?>
+                There are no playlists to show right now. Please check back later.
+              <?php endif; ?>
+            </p>
+            <?php if ($search !== ''): ?>
+              <a href="playlists.php" class="btn-edit mt-5">Browse all playlists</a>
+            <?php endif; ?>
+          </div>
+        <?php endif; ?>
 
       </div>
     </div>
