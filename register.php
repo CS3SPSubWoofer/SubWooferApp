@@ -41,7 +41,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($stmt->execute()) {
             $success_message = "Your account has been created successfully!";
         } else {
-            $success_message = "Error: " . $stmt->error;
+            $success_message = "Error: " . $stmt->error;  //Remove stmt->error to a generic error
         }
 
         $stmt->close();

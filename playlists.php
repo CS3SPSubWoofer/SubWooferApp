@@ -19,8 +19,8 @@ $sql = "SELECT * FROM playlist";
 
 // If user typed something in the search bar
 if (isset($_GET['search']) && !empty(trim($_GET['search']))) {
-    $search = mysqli_real_escape_string($conn, trim($_GET['search']));
-    $sql .= " WHERE listname LIKE '%$search%' OR description LIKE '%$search%'";
+    $search = trim($_GET['search']);
+    $sql .= "WHERE listname LIKE '%$search%' OR description LIKE '%$search%'";
 }
 
 $result = mysqli_query($conn, $sql);
