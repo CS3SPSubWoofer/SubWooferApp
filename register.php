@@ -4,9 +4,6 @@ require_once 'php_functions/notification_helpers.php';
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
 $logged_in = isset($_SESSION['uid']);
 $username = $_SESSION['username'] ?? "";
 $success_message = "";
@@ -17,35 +14,46 @@ if (empty($_SESSION['csrf_token'])) {
 
 // Handle registration
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username_input = trim($_POST['username']);
-    $email = trim($_POST['email']);
-    $password = $_POST['password'];
-    $confirm_password = $_POST['confirm_password'];
+    $username_input = isset($_POST['username']) && is_string($_POST['username']) ? trim($_POST['username']) : '';
+    $email = isset($_POST['email']) && is_string($_POST['email']) ? trim($_POST['email']) : '';
+    $password = isset($_POST['password']) && is_string($_POST['password']) ? $_POST['password'] : '';
+    $confirm_password = isset($_POST['confirm_password']) && is_string($_POST['confirm_password'])
+        ? $_POST['confirm_password']
+        : '';
     $submittedToken = $_POST['csrf_token'] ?? '';
 
-
     if (!is_string($submittedToken) || !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
-        die('Invalid or expired form submission. Please refresh the page and try again.');
-    }
-
-    // Check passwords match
-    if ($password !== $confirm_password) {
-        $success_message = "Passwords do not match!";
+        http_response_code(400);
+        $success_message = 'Invalid or expired form submission. Please refresh the page and try again.';
+    } elseif ($username_input === '' || $email === '' || $password === '' || $confirm_password === '') {
+        $success_message = 'Please complete all fields.';
+    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        $success_message = 'Enter a valid email address.';
+    } elseif ($password !== $confirm_password) {
+        $success_message = 'Passwords do not match!';
     } else {
-        // Hash the password
-        $password = password_hash($password, PASSWORD_DEFAULT);
-
-        // Prepare and execute insert
-        $stmt = $conn->prepare("INSERT INTO users (username, email, password) VALUES (?, ?, ?)");
-        $stmt->bind_param("sss", $username_input, $email, $password);
-
-        if ($stmt->execute()) {
-            $success_message = "Your account has been created successfully!";
-        } else {
-            $success_message = "Error: " . $stmt->error;  //Remove stmt->error to a generic error
+        $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = null;
+        try {
+            $stmt = $conn->prepare('INSERT INTO users (username, email, password) VALUES (?, ?, ?)');
+            if (!$stmt) {
+                throw new mysqli_sql_exception($conn->error);
+            }
+            $stmt->bind_param('sss', $username_input, $email, $hashedPassword);
+            if (!$stmt->execute()) {
+                throw new mysqli_sql_exception($stmt->error);
+            }
+            $success_message = 'Your account has been created successfully!';
+        } catch (mysqli_sql_exception $exception) {
+            error_log('Unable to register user: ' . $exception->getMessage());
+            $success_message = (int)$exception->getCode() === 1062
+                ? 'That username or email is already in use.'
+                : 'Unable to create your account right now. Please try again later.';
+        } finally {
+            if ($stmt instanceof mysqli_stmt) {
+                $stmt->close();
+            }
         }
-
-        $stmt->close();
     }
 }
 

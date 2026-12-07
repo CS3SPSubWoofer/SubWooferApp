@@ -4,37 +4,80 @@ session_start();
 require_once 'dbh.php';
 require_once 'notification_helpers.php';
 
-//restrict access to admins only
-if (!isset($_SESSION['uid']) || $_SESSION['is_admin'] != 1) {
+if (!isset($_SESSION['uid'], $_SESSION['is_admin']) || (int)$_SESSION['is_admin'] !== 1) {
     header('Location: /index.php');
     exit();
 }
 
-//if (empty($_SESSION['csrf_token'])) {
-//    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
-//}
-
-
+$deleteError = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_playlist'])) {
+    $submittedToken = isset($_POST['csrf_token']) && is_string($_POST['csrf_token'])
+        ? $_POST['csrf_token']
+        : '';
 
-    //$submittedToken = $_POST['csrf_token'] ?? '';
+    if (empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+        http_response_code(400);
+        $deleteError = 'Your request could not be verified. Refresh the page and try again.';
+    } else {
+        $rawPlaylistId = $_POST['delete'] ?? null;
+        $playlistId = (is_string($rawPlaylistId) || is_int($rawPlaylistId))
+            ? filter_var($rawPlaylistId, FILTER_VALIDATE_INT)
+            : false;
 
-    //if (!hash_equals($_SESSION['csrf_token'], $submittedToken)) {
-        //die("Invalid CSRF token.");
-    //}
+        if ($playlistId === false || $playlistId < 1) {
+            http_response_code(400);
+            $deleteError = 'A valid playlist is required.';
+        } else {
+            $deleteSongsStmt = null;
+            $deletePlaylistStmt = null;
+            try {
+                if (!mysqli_begin_transaction($conn)) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
 
+                $deleteSongsStmt = mysqli_prepare($conn, 'DELETE FROM songs WHERE listid = ?');
+                if (!$deleteSongsStmt) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
+                mysqli_stmt_bind_param($deleteSongsStmt, 'i', $playlistId);
+                if (!mysqli_stmt_execute($deleteSongsStmt)) {
+                    throw new mysqli_sql_exception(mysqli_stmt_error($deleteSongsStmt));
+                }
 
-    $d_id = intval($_POST['delete']);
-
-    $delete_songs = "DELETE FROM songs WHERE listid = $d_id";
-    mysqli_query($conn, $delete_songs);
-
-    $del_sql = "DELETE from playlist where listid = '$d_id'";
-    $data = mysqli_query($conn,$del_sql);
-
-    if($data) {
-        header("location: view_playlist.php");
-        exit();
+                $deletePlaylistStmt = mysqli_prepare($conn, 'DELETE FROM playlist WHERE listid = ?');
+                if (!$deletePlaylistStmt) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                }
+                mysqli_stmt_bind_param($deletePlaylistStmt, 'i', $playlistId);
+                if (!mysqli_stmt_execute($deletePlaylistStmt)) {
+                    throw new mysqli_sql_exception(mysqli_stmt_error($deletePlaylistStmt));
+                }
+                if (mysqli_stmt_affected_rows($deletePlaylistStmt) !== 1) {
+                    mysqli_rollback($conn);
+                    http_response_code(404);
+                    $deleteError = 'Playlist not found.';
+                } elseif (!mysqli_commit($conn)) {
+                    throw new mysqli_sql_exception(mysqli_error($conn));
+                } else {
+                    header('Location: view_playlist.php');
+                    exit();
+                }
+            } catch (mysqli_sql_exception $exception) {
+                if (!mysqli_rollback($conn)) {
+                    error_log('Unable to roll back playlist deletion: ' . mysqli_error($conn));
+                }
+                error_log('Unable to delete playlist ' . $playlistId . ': ' . $exception->getMessage());
+                http_response_code(500);
+                $deleteError = 'Unable to delete this playlist right now.';
+            } finally {
+                if ($deleteSongsStmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($deleteSongsStmt);
+                }
+                if ($deletePlaylistStmt instanceof mysqli_stmt) {
+                    mysqli_stmt_close($deletePlaylistStmt);
+                }
+            }
+        }
     }
 }
 
@@ -106,6 +149,12 @@ $result = mysqli_query($conn, $sql);
                 </div>
             </div>
 
+            <?php if ($deleteError !== ''): ?>
+                <div role="alert" style="margin-bottom: 1rem; padding: 1rem; border-radius: 0.5rem; background: #fee2e2; color: #991b1b;">
+                    <?= htmlspecialchars($deleteError, ENT_QUOTES, 'UTF-8') ?>
+                </div>
+            <?php endif; ?>
+
             <!-- Products Table -->
             <div class="admin-table-container">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
@@ -144,7 +193,7 @@ $result = mysqli_query($conn, $sql);
                                     <div class="action-buttons">
                                         <form method="POST" action="view_playlist.php" style="display:inline;">
                                             <input type="hidden" name="delete" value="<?php echo (int)$row['listid']; ?>">
-                                            <!--<input type="hidden" name="csrf_token" value="<//?php echo htmlspecialchars($_SESSION['csrf_token']); ?>"> -->
+                                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8') ?>">
                                             <button type="submit" name="delete_playlist" class="btn-delete">
                                                 <i class="fas fa-trash"></i> Delete
                                             </button>

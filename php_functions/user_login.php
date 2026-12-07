@@ -1,58 +1,62 @@
 <?php
-session_start(); // start session to keep user logged in
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
-
 require_once 'dbh.php';
 
-
-// 2. Check if form submitted
-if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    $email = $_POST['email'] ?? '';
-    $username = $_POST['username']?? '';
-    $password = $_POST['password'] ?? '';
-    $submittedToken = $_POST['csrf_token'] ?? '';
-
-    if (!is_string($submittedToken) || empty($_SESSION['csrf_token']) || !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
-        die('Invalid or expired form submission. Please refresh the page and try again.');
-    }
-
-    // 3. Fetch user from DB
-    //Commented code is unsecure
-
-    //$sql = "SELECT * FROM users WHERE email = '$email' LIMIT 1";
-    //$result = mysqli_query($conn, $sql);
-
-
-    $sql = "SELECT * FROM users WHERE email = ? LIMIT 1";
-    $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt,"s",$email);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
-
-    if ($result && mysqli_num_rows($result) > 0) {
-        $user = mysqli_fetch_assoc($result);
-
-        // 4. Verify password
-        if (password_verify($password, $user['password'])) {
-            // Password correct, set session variables
-            $_SESSION['uid'] = $user['uid'];
-            $_SESSION['username'] = $user['username'];
-            $_SESSION['is_admin'] = $user['is_admin'];
-            
-            
-            mysqli_stmt_close($stmt);
-            mysqli_close($conn);
-            header("Location: /index.php");
-            exit();
-        } 
-    }
-
-mysqli_stmt_close($stmt);
-echo '<script>alert("Invalid Credentials")</script>';
-exit();
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    exit('Method not allowed.');
 }
 
-mysqli_close($conn);
+$email = $_POST['email'] ?? '';
+$password = $_POST['password'] ?? '';
+$submittedToken = $_POST['csrf_token'] ?? '';
 
-?>
+if (!is_string($email) || !is_string($password)) {
+    http_response_code(400);
+    exit('Invalid credentials.');
+}
+if (!is_string($submittedToken) || empty($_SESSION['csrf_token']) ||
+    !hash_equals($_SESSION['csrf_token'], $submittedToken)) {
+    http_response_code(400);
+    exit('Invalid or expired form submission. Please refresh the page and try again.');
+}
+
+try {
+    $stmt = mysqli_prepare($conn, 'SELECT uid, username, password, is_admin FROM users WHERE email = ? LIMIT 1');
+    if (!$stmt) {
+        throw new mysqli_sql_exception(mysqli_error($conn));
+    }
+    mysqli_stmt_bind_param($stmt, 's', $email);
+    if (!mysqli_stmt_execute($stmt)) {
+        throw new mysqli_sql_exception(mysqli_stmt_error($stmt));
+    }
+    $result = mysqli_stmt_get_result($stmt);
+    if (!$result) {
+        throw new mysqli_sql_exception(mysqli_stmt_error($stmt));
+    }
+    $user = mysqli_fetch_assoc($result);
+    mysqli_stmt_close($stmt);
+} catch (mysqli_sql_exception $exception) {
+    error_log('Unable to authenticate user: ' . $exception->getMessage());
+    http_response_code(500);
+    exit('Unable to sign in right now. Please try again later.');
+}
+
+if ($user && password_verify($password, $user['password'])) {
+    if (!session_regenerate_id(true)) {
+        error_log('Unable to regenerate session ID after successful authentication.');
+        http_response_code(500);
+        exit('Unable to sign in right now. Please try again later.');
+    }
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    $_SESSION['playlist_action_token'] = bin2hex(random_bytes(32));
+    $_SESSION['playlist_delete_token'] = bin2hex(random_bytes(32));
+    $_SESSION['uid'] = (int)$user['uid'];
+    $_SESSION['username'] = $user['username'];
+    $_SESSION['is_admin'] = (int)$user['is_admin'];
+
+    header('Location: /index.php');
+    exit();
+}
+
+echo '<script>alert("Invalid Credentials"); window.location.href = "/login.php";</script>';
+exit();
