@@ -265,7 +265,7 @@ $hasResults = mysqli_num_rows($result) > 0;
                 <h3 class="playlist-name font-semibold text-lg"><?php echo htmlspecialchars($row['listname']); ?></h3>
 
                 <p class="playlist-description text-sm mb-2">
-                    <?php echo substr($row['description'], 0, 60) . "..."; ?>
+                    <?php echo htmlspecialchars(substr($row['description'], 0, 60)) . "..."; ?>
                 </p>
 
                 

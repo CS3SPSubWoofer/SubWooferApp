@@ -5,7 +5,7 @@ require_once 'php_functions/notification_helpers.php';
 
 // Restrict access to admins only
 if (!isset($_SESSION['uid']) || $_SESSION['is_admin'] != 1) {
-    header('Location: index.php');
+    echo '<script>alert("You are not allowed to access this page. Redirecting...")</script>';
     exit();
 }
 
