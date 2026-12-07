@@ -16,17 +16,31 @@ $search = "";
 
 
 // If user typed something in the search bar
-if (isset($_GET['search']) && is_string($_GET['search']) && !empty(trim($_GET['search']))) {
+// TEMPORARY SQL INJECTION TEST.
+// This code is deliberately vulnerable and must not be deployed.
+
+if (
+    isset($_GET['search']) &&
+    is_string($_GET['search']) &&
+    trim($_GET['search']) !== ''
+) {
     $search = trim($_GET['search']);
-    $searchParam = "%" . $search . "%";
-    $sql = "SELECT * FROM playlist WHERE listname LIKE ?";
-    $stmt = mysqli_prepare($conn, $sql);
-    mysqli_stmt_bind_param($stmt, "s", $searchParam);
-    mysqli_stmt_execute($stmt);
-    $result = mysqli_stmt_get_result($stmt);
+
+    // Unsafe: user input is inserted directly into SQL.
+    $sql = "SELECT * FROM playlist
+            WHERE listname LIKE '%$search%'";
+
+    $result = mysqli_query($conn, $sql);
+
+    if (!$result) {
+        error_log('SQL injection test query failed: ' . mysqli_error($conn));
+        http_response_code(500);
+        exit('Search could not be completed.');
+    }
+
 } else {
-  $sql = "SELECT * from playlist";
-  $result = mysqli_query($conn, $sql);
+    $sql = "SELECT * FROM playlist";
+    $result = mysqli_query($conn, $sql);
 }
 
 $hasResults = mysqli_num_rows($result) > 0;
