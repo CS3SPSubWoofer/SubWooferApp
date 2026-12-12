@@ -1,7 +1,7 @@
 <?php
 use PHPUnit\Framework\TestCase;
 
-require_once __DIR__ . '/../php_functions/security_helpers.php';
+require_once  'php_functions/security_helpers.php';
 
 class SecurityAndPlaylistTest extends TestCase
 {
