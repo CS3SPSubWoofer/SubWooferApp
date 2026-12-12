@@ -2,8 +2,6 @@
 session_start();
 require_once 'php_functions/dbh.php';
 require_once 'php_functions/notification_helpers.php';
-ini_set('display_errors', 1);
-error_reporting(E_ALL);
 
 $logged_in = false;
 $username = "";
