@@ -51,7 +51,21 @@ Once the database and application are configured, open:
 
 Register a new account or log in to access the application.
 
-## 6. Security Measures
+## 6. Test Accounts
+
+The following accounts are provided for testing the application's functionality.
+
+| Role | Username | Email | Password |
+|---|---|---|---|
+| Administrator | lucky | lucky@gmail.com | 123 |
+| Test User 1 | usertest1 | usertest1@test.com | usertest1 |
+| Test User 2 | usertest2 | usertest2@test.com | usertest2 |
+
+These accounts can be used to test user authentication, playlist functionality, interactions and administrative features.
+
+**Note:** These are demonstration credentials intended for local testing only. Do not use these passwords in a production environment.
+
+## 7. Security Measures
 
 The secure implementation incorporates several security controls:
 
@@ -64,7 +78,7 @@ The secure implementation incorporates several security controls:
 - **Database security:** Credentials are stored outside the source code, and the application uses a dedicated database account rather than root.
 - **Error handling:** Technical errors are logged internally, while users receive generic error messages to avoid exposing sensitive information.
 
-## 7. Security Testing
+## 8. Security Testing
 
 The application is evaluated using a range of security tests:
 
@@ -78,7 +92,7 @@ The application is evaluated using a range of security tests:
 
 Vulnerability testing is conducted in a controlled local environment. Temporary vulnerable implementations are used only where necessary to demonstrate attacks and compare the effectiveness of security improvements. These changes are kept separate from the final secure implementation.
 
-## 8. Project Structure
+## 9. Project Structure
 
 The project contains PHP application pages, backend functions, database scripts, frontend stylesheets and supporting documentation.
 
@@ -96,7 +110,7 @@ The project contains PHP application pages, backend functions, database scripts,
 | `playlist_feedback_migration.sql` | Additional database migration. |
 | `style.css` | Application styling. |
 
-## 9. Development Team
+## 10. Development Team
 
 **Module:** CS3SP – Secure Programming  
 **Project:** SubWoofer
