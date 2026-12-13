@@ -1,7 +1,6 @@
 <?php
 session_start();
 require_once 'php_functions/dbh.php';
-require_once 'php_functions/song_link_helpers.php';
 require_once 'php_functions/notification_helpers.php';
 
 if (!$conn) {
@@ -29,37 +28,29 @@ if (!$playlist) {
 $userId = isset($_SESSION['uid']) ? (int)$_SESSION['uid'] : 0;
 $errorMessage = '';
 $successMessage = '';
-$action = isset($_POST['action']) && is_string($_POST['action']) ? $_POST['action'] : '';
+$action = $_POST['action'] ?? '';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && in_array($action, ['comment', 'like', 'unlike', 'share'], true)) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'comment') {
         $commentText = $_POST['comment_text'] ?? '';
-        if ($commentText === '') {
-            $errorMessage = 'Write a comment before submitting.';
-        } else {
-            mysqli_query(
-                $conn,
-                "INSERT INTO playlist_comments (listid, uid, comment_text)
-                 VALUES ('$playlistId', '$userId', '$commentText')"
-            );
-            createUserNotification($conn, (int)$playlist['uid'], $userId, $playlistId, 'comment');
-            header('Location: playlistdetails.php?id=' . $playlistId . '&comment=added');
-            exit;
-        }
+        mysqli_query(
+            $conn,
+            "INSERT INTO playlist_comments (listid, uid, comment_text)
+             VALUES ('$playlistId', '$userId', '$commentText')"
+        );
+        createUserNotification($conn, (int)$playlist['uid'], $userId, $playlistId, 'comment');
+        header('Location: playlistdetails.php?id=' . $playlistId . '&comment=added');
+        exit;
     } elseif ($action === 'share') {
         $recipientUsername = $_POST['recipient_username'] ?? '';
-        if ($recipientUsername === '') {
-            $errorMessage = 'Enter the username of the person you want to share with.';
+        $recipientResult = mysqli_query($conn, "SELECT uid FROM users WHERE username = '$recipientUsername' LIMIT 1");
+        $recipient = $recipientResult ? mysqli_fetch_assoc($recipientResult) : null;
+        if (!$recipient) {
+            $errorMessage = 'No user was found with that username.';
         } else {
-            $recipientResult = mysqli_query($conn, "SELECT uid FROM users WHERE username = '$recipientUsername' LIMIT 1");
-            $recipient = $recipientResult ? mysqli_fetch_assoc($recipientResult) : null;
-            if (!$recipient) {
-                $errorMessage = 'No user was found with that username.';
-            } else {
-                createUserNotification($conn, (int)$recipient['uid'], $userId, $playlistId, 'share');
-                header('Location: playlistdetails.php?id=' . $playlistId . '&shared=1');
-                exit;
-            }
+            createUserNotification($conn, (int)$recipient['uid'], $userId, $playlistId, 'share');
+            header('Location: playlistdetails.php?id=' . $playlistId . '&shared=1');
+            exit;
         }
     } else {
         if ($action === 'like') {
@@ -123,7 +114,7 @@ if (isset($_GET['comment']) && $_GET['comment'] === 'added') {
 } elseif (isset($_GET['shared']) && $_GET['shared'] === '1') {
     $successMessage = 'Playlist shared. The user will find it in their notifications.';
 }
-$playlistImage = basename((string)$playlist['img']);
+$playlistImage = (string)$playlist['img'];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -243,14 +234,10 @@ $playlistImage = basename((string)$playlist['img']);
                     <?php foreach ($songs as $song): ?>
                         <li>
                             <span class="song-name"><?= $song['songname'] ?></span>
-                            <?php if (isHttpSongUrl($song['songlink'])): ?>
-                                <a class="song-link" href="<?= $song['songlink'] ?>" target="_blank" rel="noopener noreferrer">
-                                    <?= $song['songlink'] ?>
-                                    <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
-                                </a>
-                            <?php else: ?>
-                                <span class="song-link"><?= $song['songlink'] ?></span>
-                            <?php endif; ?>
+                            <a class="song-link" href="<?= $song['songlink'] ?>" target="_blank">
+                                <?= $song['songlink'] ?>
+                                <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i>
+                            </a>
                         </li>
                     <?php endforeach; ?>
                 </ul>
