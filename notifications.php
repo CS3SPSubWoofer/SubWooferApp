@@ -272,6 +272,7 @@ function notificationMessage($notification)
                 <a href="user_dashboard.php">My Profile</a>
                 <?= renderNotificationBell($conn, $userId) ?>
                 <form method="POST" action="php_functions/logout.php">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                     <button class="logout-btn" type="submit">Log out</button>
                 </form>
             </nav>

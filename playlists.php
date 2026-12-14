@@ -213,6 +213,7 @@ $hasResults = mysqli_num_rows($result) > 0;
           </form>
           
           <form method="POST" action="user_dashboard.php">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <button type="submit" class="btn-edit">Profile</button>
           </form>
         </div>

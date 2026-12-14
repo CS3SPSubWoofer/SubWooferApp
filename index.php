@@ -74,10 +74,12 @@ if (isset($_SESSION['username'])) {
               <button type="submit" class="logout-btn">Log out</button>
             </form>
             <form method="POST" action="user_dashboard.php">
+              <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
               <button type="submit" class="btn-edit">Profile</button>
             </form>
             <?php if (!empty($_SESSION['is_admin']) && $_SESSION['is_admin'] == 1): ?>
             <form method="POST" action="admin_dash.php">
+              <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
               <button type="submit" class="btn-edit">Admin Dashboard</button>
             </form>
             <?php endif; ?>
