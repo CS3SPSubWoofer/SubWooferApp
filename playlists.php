@@ -1,5 +1,6 @@
 <?php
-session_start();
+require_once 'php_functions/dbh.php';
+
 
 $logged_in = false;
 $username = "";
@@ -9,7 +10,7 @@ if (isset($_SESSION['username'])) {
   $username = $_SESSION['username'];
 }
 
-require_once 'php_functions/dbh.php';
+
 require_once 'php_functions/notification_helpers.php';
 
 $search = "";

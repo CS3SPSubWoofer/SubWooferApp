@@ -1,10 +1,15 @@
 <?php
-session_start();
 require_once 'php_functions/dbh.php';
+
+
 require_once 'php_functions/notification_helpers.php';
 
 $logged_in = false;
 $username = "";
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 if (isset($_SESSION['username'])) {
   $logged_in = true;
@@ -65,6 +70,7 @@ if (isset($_SESSION['username'])) {
           <div class="flex items-center space-x-2 ml-4">
             <?= isset($_SESSION['uid']) ? renderNotificationBell($conn, (int)$_SESSION['uid']) : '' ?>
             <form method="POST" action="php_functions/logout.php">
+              <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
               <button type="submit" class="logout-btn">Log out</button>
             </form>
             <form method="POST" action="user_dashboard.php">

@@ -1,6 +1,7 @@
 <?php
-session_start();
 require_once 'php_functions/dbh.php';
+
+
 require_once 'php_functions/song_link_helpers.php';
 require_once 'php_functions/notification_helpers.php';
 

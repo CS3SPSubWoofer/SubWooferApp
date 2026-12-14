@@ -1,5 +1,5 @@
 <?php 
-
+require_once 'dbh.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);

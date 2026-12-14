@@ -1,12 +1,13 @@
 <?php
-session_start();
+require_once 'php_functions/dbh.php';
+
 
 if (!isset($_SESSION['uid'])) {
     header('Location: login.php');
     exit;
 }
 
-require_once 'php_functions/dbh.php';
+
 require_once 'php_functions/notification_helpers.php';
 
 if (!$conn) {

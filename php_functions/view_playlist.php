@@ -1,7 +1,8 @@
 <?php
-session_start();
-
 require_once 'dbh.php';
+
+
+
 require_once 'notification_helpers.php';
 
 if (!isset($_SESSION['uid'], $_SESSION['is_admin']) || (int)$_SESSION['is_admin'] !== 1) {
