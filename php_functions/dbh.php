@@ -1,8 +1,17 @@
 <?php
-
+header_remove('X-Powered-By');
 
 // Start session if not already started on the page
 if (session_status() === PHP_SESSION_NONE) {
+
+    session_set_cookie_params([
+        'lifetime' => 0,
+        'path'     => '/',
+        'domain'   => '',
+        'secure'   => false, // Set to true only if using HTTPS
+        'httponly' => true,  // Blocks JavaScript (document.cookie) from reading PHPSESSID
+        'samesite' => 'Lax'  // Protects against cross-site request forgery
+    ]);
     session_start();
 }
 
