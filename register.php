@@ -151,6 +151,7 @@ if (isset($_SESSION['username'])) {
                 <div class="flex items-center space-x-2 ml-4">
                     <?= isset($_SESSION['uid']) ? renderNotificationBell($conn, (int)$_SESSION['uid']) : '' ?>
                     <form method="POST" action="php_functions/logout.php">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                         <button type="submit" class="logout-btn">Log out</button>
                     </form>
                     <form method="POST" action="user_dashboard.php">

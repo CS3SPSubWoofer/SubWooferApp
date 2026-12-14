@@ -400,6 +400,7 @@ $playlistImage = basename((string)$playlist['img']);
                     <?= renderNotificationBell($conn, $userId) ?>
                     <a href="user_dashboard.php"><?= h($_SESSION['username'] ?? 'My Account') ?></a>
                     <form method="POST" action="php_functions/logout.php">
+                        <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
                         <button type="submit" class="logout-btn">Log out</button>
                     </form>
                     <?php if (!empty($_SESSION['is_admin']) && (int)$_SESSION['is_admin'] === 1): ?>

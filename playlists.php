@@ -14,6 +14,10 @@ require_once 'php_functions/notification_helpers.php';
 
 $search = "";
 
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
+
 
 // If user typed something in the search bar
 if (isset($_GET['search']) && is_string($_GET['search']) && !empty(trim($_GET['search']))) {
@@ -203,6 +207,7 @@ $hasResults = mysqli_num_rows($result) > 0;
         <?php if ($logged_in): ?>
         <div class="flex items-center space-x-2">
           <form method="POST" action="php_functions/logout.php">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($_SESSION['csrf_token'], ENT_QUOTES, 'UTF-8'); ?>">
             <button type="submit" class="logout-btn">Log out</button>
           </form>
           
