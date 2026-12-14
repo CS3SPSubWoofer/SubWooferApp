@@ -1,29 +1,40 @@
 <?php
 require_once 'dbh.php';
-
-
 require_once 'notification_helpers.php';
 
-//restrict access to admins only
-if (!isset($_SESSION['username'])) {
+// Restrict access to admins only
+if (!isset($_SESSION['uid']) || (int)($_SESSION['is_admin'] ?? 0) !== 1) {
     header('Location: /index.php');
     exit();
 }
 
 // Handle delete
 if (isset($_GET['delete'])) {
-    $user_id = intval($_GET['delete']);
-    $check = mysqli_query($conn, "SELECT listid FROM playlist WHERE uid = $user_id LIMIT 1");
-    if (mysqli_num_rows($check) > 0) {
-        $error = "Cannot delete user with existing Content. Please Delete their content first.";
-    } else {
-        mysqli_query($conn, "DELETE FROM users WHERE uid = $user_id");
-        header('Location: admin_users.php');
-        exit();
+    $user_id = filter_var($_GET['delete'], FILTER_VALIDATE_INT);
+
+    if ($user_id !== false && $user_id > 0) {
+        $checkStmt = mysqli_prepare($conn, "SELECT listid FROM playlist WHERE uid = ? LIMIT 1");
+        mysqli_stmt_bind_param($checkStmt, "i", $user_id);
+        mysqli_stmt_execute($checkStmt);
+        $checkResult = mysqli_stmt_get_result($checkStmt);
+
+        if (mysqli_num_rows($checkResult) > 0) {
+            mysqli_stmt_close($checkStmt);
+            $error = "Cannot delete user with existing Content. Please Delete their content first.";
+        } else {
+            mysqli_stmt_close($checkStmt);
+
+            $delStmt = mysqli_prepare($conn, "DELETE FROM users WHERE uid = ?");
+            mysqli_stmt_bind_param($delStmt, "i", $user_id);
+            mysqli_stmt_execute($delStmt);
+            mysqli_stmt_close($delStmt);
+
+            header('Location: admin_users.php');
+            exit();
+        }
     }
 }
 
-// Fetch all users
 $users = mysqli_query($conn, "SELECT uid, username, email FROM users ORDER BY uid DESC");
 ?>
 <!DOCTYPE html>

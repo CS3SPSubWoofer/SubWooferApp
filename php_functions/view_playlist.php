@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['delete_playlist'])) {
                 if (!mysqli_rollback($conn)) {
                     error_log('Unable to roll back playlist deletion: ' . mysqli_error($conn));
                 }
-                error_log('Unable to delete playlist ' . $playlistId . ': ' . $exception->getMessage());
+                error_log('Unable to delete playlist ' . (int)$playlistId . ': ' . $exception->getMessage());
                 http_response_code(500);
                 $deleteError = 'Unable to delete this playlist right now.';
             } finally {
